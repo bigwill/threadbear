@@ -950,6 +950,25 @@ comes back unlabelled, and `phone:update` takes only a plain
 `{ unarchive: true }` (a verdict there is refused); they never carry the mark
 anyway.
 
+## For laptop
+
+From the phone, an ask can be put off to the laptop
+(docs/iphone-duo-design/README.md): `threads.update` with `forLaptop:
+true` sets `forLaptopAt` (when) on the thread's record and its
+`ThreadSummary`, and `false` clears it. It goes up with the thread's row
+from backend API 139, and `phone:update` takes `{ forLaptop: boolean }`.
+
+It says "not here" about what the thread is asking now, so the runner
+clears it itself when that changes: a turn starts (he answered, from
+anywhere, or something woke it), an approval or question is asked, or one
+is answered. Archiving clears it too.
+
+A phone leaves a marked thread out of its queue of things to answer, its
+badge and its pushes (the backend sends none for an ask on a marked
+thread), and lists it under "For your laptop". The desktop and the website
+draw the mark on the row and don't otherwise treat the thread differently:
+it still needs him there.
+
 ## Secrets
 
 Added 4 Nov 2026, after T3 Code's `request_secret` (its "Asking for a

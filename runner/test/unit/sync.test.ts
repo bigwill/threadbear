@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FakeAccounts, FakeAdapter, makeHarness, tick, tmpDir, withCodex } from '../helpers/fakes.ts';
-import { ConvexSync, forBackend, ASK_SIZE_API_VERSION, APPROVAL_REASON_API_VERSION, RELAY_CARDS_API_VERSION, ASKED_API_VERSION, LINKS_API_VERSION, PROJECTS_DIFF_API_VERSION, STARS_API_VERSION, NETWORK_WAIT_API_VERSION, OPTION_NOTES_API_VERSION, NEXT_PICK_API_VERSION, MOBILE_PICKER_API_VERSION, BACKEND_API_VERSION, MAC_RUNNER_STATS_API_VERSION, TURNS_API_VERSION, ICONS_API_VERSION, RUNNER_ICON_API_VERSION, SCREEN_API_VERSION, SCREEN_PORT_API_VERSION, SCHEDULES_API_VERSION, SHARE_API_VERSION, WOKE_API_VERSION, STARTED_BY_API_VERSION, SECTIONS_API_VERSION, MODELS_API_VERSION, REPLY_IMAGES_API_VERSION, REPLY_IMAGES_LOOKBACK_MS, REPLY_IMAGES_SCANS_PER_FLUSH, toAccountDoc, PRESENCE_MS, SYNC_COALESCE_MS, HEARTBEAT_MS, SHARED_USAGE_POLL_MS, SYNC_BATCH, ensureRunnerId, toThreadDoc, convexPoster, convexUploader, pictureName, type ThreadDoc } from '../../src/sync.ts';
+import { ConvexSync, forBackend, ASK_SIZE_API_VERSION, FOR_LAPTOP_API_VERSION, APPROVAL_REASON_API_VERSION, RELAY_CARDS_API_VERSION, ASKED_API_VERSION, LINKS_API_VERSION, PROJECTS_DIFF_API_VERSION, STARS_API_VERSION, NETWORK_WAIT_API_VERSION, OPTION_NOTES_API_VERSION, NEXT_PICK_API_VERSION, MOBILE_PICKER_API_VERSION, BACKEND_API_VERSION, MAC_RUNNER_STATS_API_VERSION, TURNS_API_VERSION, ICONS_API_VERSION, RUNNER_ICON_API_VERSION, SCREEN_API_VERSION, SCREEN_PORT_API_VERSION, SCHEDULES_API_VERSION, SHARE_API_VERSION, WOKE_API_VERSION, STARTED_BY_API_VERSION, SECTIONS_API_VERSION, MODELS_API_VERSION, REPLY_IMAGES_API_VERSION, REPLY_IMAGES_LOOKBACK_MS, REPLY_IMAGES_SCANS_PER_FLUSH, toAccountDoc, PRESENCE_MS, SYNC_COALESCE_MS, HEARTBEAT_MS, SHARED_USAGE_POLL_MS, SYNC_BATCH, ensureRunnerId, toThreadDoc, convexPoster, convexUploader, pictureName, type ThreadDoc } from '../../src/sync.ts';
 import type { ModelChoice, Project, ThreadSummary } from '../../src/protocol.ts';
 import { phoneCommands } from '../../src/handover.ts';
 import { Scheduler, type ScheduleBackend } from '../../src/schedules.ts';
@@ -263,6 +263,12 @@ test('view follows hibernate and den; cost is to the cent; working comes from ba
   assert.ok(noSize.asks?.every((a) => !('size' in a)));
   assert.deepEqual(noSize.asks?.[0]?.options, ['Yes', 'No']);
   assert.equal(forBackend(sized, ASK_SIZE_API_VERSION, now), sized);
+  // The For laptop mark goes up from FOR_LAPTOP_API_VERSION.
+  const parked = toThreadDoc({ ...base, needs: 'you', forLaptopAt: '2026-12-11T09:00:00.000Z' }, 'r', now);
+  assert.equal(parked.forLaptopAt, '2026-12-11T09:00:00.000Z');
+  assert.ok(!('forLaptopAt' in forBackend(parked, FOR_LAPTOP_API_VERSION - 1, now)));
+  assert.equal(forBackend(parked, FOR_LAPTOP_API_VERSION, now), parked);
+  assert.ok(!('forLaptopAt' in toThreadDoc(base, 'r', now)));
   // Done card pick-one follow-ups go up from NEXT_PICK_API_VERSION and are stripped for older backends.
   const pickNext = toThreadDoc({ ...base, needs: 'nothing', asksSeq: 51 }, 'r', now, undefined, undefined, ['Option A', 'Option B'], undefined, undefined, undefined, 'one', 1);
   assert.deepEqual(pickNext.next, ['Option A', 'Option B']);

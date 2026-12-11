@@ -465,9 +465,11 @@ export const notify = internalAction({
   args: { threadId: v.string(), held: v.optional(v.boolean()), retried: v.optional(v.boolean()) },
   returns: vSendResult,
   handler: async (ctx, { threadId, held, retried }): Promise<SendSummary> => {
-    const t: { title: string; status: string; preview: string; pendingApproval?: any; needsYou: boolean; atMac: boolean; mac?: string } | null = await ctx.runQuery(internal.devices.threadForPush, { threadId });
+    const t: { title: string; status: string; preview: string; pendingApproval?: any; needsYou: boolean; atMac: boolean; mac?: string; forLaptop?: boolean } | null = await ctx.runQuery(internal.devices.threadForPush, { threadId });
     // It may have been seen on the Mac in the meantime.
     if (!t || !t.needsYou) return { sent: 0, failed: 0, skipped: 'noLongerNeedsYou' };
+    // Put off to the laptop from a phone: no phone hears about it (docs/protocol/threads.md, "For laptop").
+    if (t.forLaptop) return { sent: 0, failed: 0, skipped: 'forLaptop' };
     const alert = { ...pushText(t), threadId };
     // A held push only goes to the phones that waited for it. He may be
     // back at the Mac by now (a Mac that slept with him at it, its held

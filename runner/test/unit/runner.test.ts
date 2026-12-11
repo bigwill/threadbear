@@ -3086,4 +3086,31 @@ test('markSeen on an already-seen thread is a no-op and does not emit thread.upd
   assert.deepEqual(updates, []);
 });
 
-
+test('For laptop: the mark is set and cleared by hand, and goes when what the thread asks changes', async () => {
+  const h = makeHarness();
+  const { thread } = h.runner.create({ text: 'Migrate the billing tables', accountId: 'claude-3' });
+  const s = h.adapter.last;
+  s.init();
+  s.text('m1', 'One go or batches?');
+  s.result();
+  await tick();
+  assert.equal(h.runner.get(thread.id).forLaptopAt, undefined);
+  const marked = h.runner.update({ threadId: thread.id, forLaptop: true }).thread;
+  assert.equal(marked.forLaptopAt, new Date(h.clock.now()).toISOString());
+  checkSummary(marked);
+  // Marking it twice keeps when it was first put off.
+  h.clock.advance(60_000);
+  assert.equal(h.runner.update({ threadId: thread.id, forLaptop: true }).thread.forLaptopAt, marked.forLaptopAt);
+  assert.equal(h.runner.update({ threadId: thread.id, forLaptop: false }).thread.forLaptopAt, undefined);
+  // An answer from anywhere starts a turn, and what it asks next is new.
+  h.runner.update({ threadId: thread.id, forLaptop: true });
+  h.runner.send(thread.id, 'Batches');
+  await tick();
+  assert.equal(h.runner.get(thread.id).forLaptopAt, undefined, 'a new turn clears it');
+  // Archiving puts it away for good.
+  h.adapter.last.text('m2', 'Done.');
+  h.adapter.last.result();
+  await tick();
+  h.runner.update({ threadId: thread.id, forLaptop: true });
+  assert.equal(h.runner.update({ threadId: thread.id, archived: true }).thread.forLaptopAt, undefined);
+});

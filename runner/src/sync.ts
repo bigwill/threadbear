@@ -189,7 +189,8 @@ type SyncConfig = {
 // "agent"`, `starter`). relay.ts AGENT_CREATE_API.
 // API 137: sync:artifactsList, every hosted page for the Live pages list.
 // API 138: an ask's size on the open card (ASK_SIZE_API_VERSION below).
-export const BACKEND_API_VERSION = 138;
+// API 139: the For laptop mark (FOR_LAPTOP_API_VERSION below).
+export const BACKEND_API_VERSION = 139;
 export const ARTIFACT_LIST_API_VERSION = 137;
 const HELD_CREATE_API_VERSION = 135;
 // API 131: optional Linear-style metadata (`list`, `priority`, `kind`, `links`) on projectTasks.
@@ -351,6 +352,10 @@ export const OPTION_NOTES_API_VERSION = 61;
 // sorts its queue by; an older backend's validator doesn't know the field,
 // so it gets the asks without.
 export const ASK_SIZE_API_VERSION = 138;
+// From this one a thread's row carries `forLaptopAt` and phone:update takes
+// `forLaptop` (docs/protocol/threads.md, "For laptop"). An older backend's
+// validator would turn the row down, so it goes without.
+export const FOR_LAPTOP_API_VERSION = 139;
 // From this backend version a project's picture goes up to file storage
 // (sync:iconUploadUrl, sync:setProjectIcon); an older backend gets the
 // project without it and the phone shows its symbol or first letter.
@@ -722,6 +727,7 @@ export type ThreadDoc = {
   keywords?: string;
   archivedAt?: string;
   starredAt?: string;
+  forLaptopAt?: string;
   coordinatorProjectId?: string;
   costUsd?: number;
   projects?: { id: string; title: string }[];
@@ -891,6 +897,7 @@ export type CommandHost = {
     archived?: boolean;
     verdict?: ArchiveVerdict;
     starred?: boolean;
+    forLaptop?: boolean;
     // A login, pool, model or effort change from the main Mac (API 77) or phone (API 107).
     accountId?: string;
     poolId?: string | null;
@@ -1351,6 +1358,7 @@ export function toThreadDoc(t: ThreadSummary, runnerId: string, now: number, pen
   if (t.keywords) doc.keywords = t.keywords;
   if (t.archivedAt) doc.archivedAt = t.archivedAt;
   if (t.starredAt) doc.starredAt = t.starredAt;
+  if (t.forLaptopAt) doc.forLaptopAt = t.forLaptopAt;
   if (typeof t.coordinatorProjectId === 'string' && t.coordinatorProjectId.trim()) doc.coordinatorProjectId = t.coordinatorProjectId;
   // To the cent: a running thread's cost moves every turn and the phone
   // doesn't need a write for the fourth decimal.
@@ -1464,6 +1472,7 @@ export const THREAD_DOC_SHAPE = {
   keywords: 1,
   archivedAt: 1,
   starredAt: 1,
+  forLaptopAt: 1,
   coordinatorProjectId: 1,
   costUsd: 1,
   projects: [{ id: 1, title: 1 }],
@@ -1552,6 +1561,7 @@ function threadSchemaFor(v: number, archived: boolean): { sid: string; shape: Fi
     delete out.nextSuggested;
   }
   if (v < STARS_API_VERSION) delete out.starredAt;
+  if (v < FOR_LAPTOP_API_VERSION) delete out.forLaptopAt;
   if (v < LOOSE_ENDS_API_VERSION) delete out.looseEnds;
   if (v < RELAY_CARDS_API_VERSION) {
     delete out.review;
@@ -1641,7 +1651,7 @@ export function forBackend(d: ThreadDoc, v: number, now: number): ThreadDoc {
   const asks = d.asks !== undefined || d.asksSeq !== undefined || d.next !== undefined;
   const sections = d.needs !== undefined || d.pendingReviews !== undefined || d.waitingForRoom !== undefined;
   const mobilePicker = d.poolId !== undefined || d.modelInUse !== undefined || d.effort !== undefined || d.effortInUse !== undefined;
-  if ((v >= MOBILE_PICKER_API_VERSION || !mobilePicker) && (v >= NEXT_PICK_API_VERSION || (!d.nextPick && d.nextSuggested === undefined)) && (v >= COORDINATORS_API_VERSION || !d.coordinatorProjectId) && (v >= SHARE_API_VERSION || !d.share) && (v >= WOKE_API_VERSION || !d.woke) && (v >= ASKS_API_VERSION || !asks) && (v >= OPTION_NOTES_API_VERSION || !d.asks?.some((a) => a.optionNotes)) && (v >= ASK_SIZE_API_VERSION || !d.asks?.some((a) => a.size)) && (v >= LOOSE_ENDS_API_VERSION || !d.looseEnds) && (v >= RELAY_CARDS_API_VERSION || (!d.review && !d.cardTurn)) && (v >= SECTIONS_API_VERSION || !sections) && (v >= STARTED_BY_API_VERSION || !d.startedBy) && (v >= STARS_API_VERSION || !d.starredAt) && (v >= LINKS_API_VERSION || !d.links) && (v >= ASKED_API_VERSION || !d.asked) && (v >= KEYWORDS_API_VERSION || !d.keywords) && (v >= WAKE_NOTE_API_VERSION || !d.wakeNote) && (v >= NETWORK_WAIT_API_VERSION || !d.waitingForNetwork) && (v >= WAIT_STATE_API_VERSION || !d.waitState) && (v >= SECRETS_API_VERSION || d.pendingApproval?.kind !== 'secret') && (v >= RELAY_API_VERSION || d.pendingApproval?.seq === undefined) && (v >= PLAN_API_VERSION || d.pendingApproval?.kind !== 'approval' || d.pendingApproval.planSeq === undefined) && (v >= APPROVAL_REASON_API_VERSION || d.pendingApproval?.kind !== 'approval' || d.pendingApproval.reason === undefined)) return d;
+  if ((v >= MOBILE_PICKER_API_VERSION || !mobilePicker) && (v >= NEXT_PICK_API_VERSION || (!d.nextPick && d.nextSuggested === undefined)) && (v >= COORDINATORS_API_VERSION || !d.coordinatorProjectId) && (v >= SHARE_API_VERSION || !d.share) && (v >= WOKE_API_VERSION || !d.woke) && (v >= ASKS_API_VERSION || !asks) && (v >= OPTION_NOTES_API_VERSION || !d.asks?.some((a) => a.optionNotes)) && (v >= ASK_SIZE_API_VERSION || !d.asks?.some((a) => a.size)) && (v >= FOR_LAPTOP_API_VERSION || !d.forLaptopAt) && (v >= LOOSE_ENDS_API_VERSION || !d.looseEnds) && (v >= RELAY_CARDS_API_VERSION || (!d.review && !d.cardTurn)) && (v >= SECTIONS_API_VERSION || !sections) && (v >= STARTED_BY_API_VERSION || !d.startedBy) && (v >= STARS_API_VERSION || !d.starredAt) && (v >= LINKS_API_VERSION || !d.links) && (v >= ASKED_API_VERSION || !d.asked) && (v >= KEYWORDS_API_VERSION || !d.keywords) && (v >= WAKE_NOTE_API_VERSION || !d.wakeNote) && (v >= NETWORK_WAIT_API_VERSION || !d.waitingForNetwork) && (v >= WAIT_STATE_API_VERSION || !d.waitState) && (v >= SECRETS_API_VERSION || d.pendingApproval?.kind !== 'secret') && (v >= RELAY_API_VERSION || d.pendingApproval?.seq === undefined) && (v >= PLAN_API_VERSION || d.pendingApproval?.kind !== 'approval' || d.pendingApproval.planSeq === undefined) && (v >= APPROVAL_REASON_API_VERSION || d.pendingApproval?.kind !== 'approval' || d.pendingApproval.reason === undefined)) return d;
   const out = { ...d };
   if (v < MOBILE_PICKER_API_VERSION) {
     delete out.poolId;
@@ -1700,6 +1710,7 @@ export function forBackend(d: ThreadDoc, v: number, now: number): ThreadDoc {
   if (v < OPTION_NOTES_API_VERSION && out.asks?.some((a) => a.optionNotes)) {
     out.asks = out.asks.map(({ optionNotes: _notes, ...a }) => a);
   }
+  if (v < FOR_LAPTOP_API_VERSION) delete out.forLaptopAt;
   if (v < ASK_SIZE_API_VERSION && out.asks?.some((a) => a.size)) {
     out.asks = out.asks.map(({ size: _size, ...a }) => a);
   }
@@ -2314,6 +2325,7 @@ export class ConvexSync {
         takesWaitState: () => (this.backendApiVersion ?? 0) >= WAIT_STATE_API_VERSION,
         takesPool: () => (this.backendApiVersion ?? 0) >= INDEX_POOL_API_VERSION,
         takesCoordinator: () => (this.backendApiVersion ?? 0) >= COORDINATORS_API_VERSION,
+        takesForLaptop: () => (this.backendApiVersion ?? 0) >= FOR_LAPTOP_API_VERSION,
         takesSince: () => (this.backendApiVersion ?? 0) >= INDEX_SINCE_API_VERSION,
         takesOrder: () => (this.backendApiVersion ?? 0) >= RUNNER_ORDER_API_VERSION,
         takesServices: () => this.virtualRunnersReady(),
@@ -6556,6 +6568,7 @@ export class ConvexSync {
         else if (a.unarchive) await host.update({ threadId: id, archived: false });
         else if (a.markSeen) await host.markSeen(id);
         else if (typeof a.star === 'boolean') await host.update({ threadId: id, starred: a.star });
+        else if (typeof a.forLaptop === 'boolean') await host.update({ threadId: id, forLaptop: a.forLaptop });
         else if (typeof a.title === 'string') await host.update({ threadId: id, title: a.title });
         else if (typeof a.accountId === 'string' || a.poolId !== undefined || a.model !== undefined || a.effort !== undefined) {
           // carryOn (limit box's Continue now on) and agent-initiated moves

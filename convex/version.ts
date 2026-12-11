@@ -640,4 +640,8 @@
 //    much answering takes as the agent judged it, which the phone sorts its
 //    queue by. A backend before it would turn the row down, so the runner
 //    sends it the asks without.
-export const API_VERSION = 138;
+// 139: the For laptop mark. A thread's row can carry `forLaptopAt`, and
+//    phone:update takes `{ forLaptop: boolean }`. A runner sends the field
+//    only to a backend of 139 or later, and no push goes out for an ask on a
+//    marked thread.
+export const API_VERSION = 139;

@@ -36,6 +36,8 @@ export type IndexRow = {
   snoozedUntil?: string;
   archivedAt?: string;
   starredAt?: string;
+  // The For laptop mark (docs/protocol/threads.md, "For laptop"; API 139).
+  forLaptopAt?: string;
   coordinatorProjectId?: string;
   startedBy?: { kind: string; label: string; icon?: string; threadTitle?: string; why?: string };
   asked?: string;
@@ -112,7 +114,7 @@ function boxReachable(state: unknown): boolean {
 const WATCH_CHECK_MS = 15_000;
 const UNWATCH_AFTER_MS = 2 * 60_000;
 
-export function toIndexRow(t: ThreadSummary, withStartedBy = true, withStars = true, withAsked = true, withKeywords = true, withMode = true, withWaitState = true, withPool = true, withCoordinator = true): IndexRow {
+export function toIndexRow(t: ThreadSummary, withStartedBy = true, withStars = true, withAsked = true, withKeywords = true, withMode = true, withWaitState = true, withPool = true, withCoordinator = true, withForLaptop = true): IndexRow {
   const row: IndexRow = {
     threadId: t.id,
     title: t.title,
@@ -132,6 +134,7 @@ export function toIndexRow(t: ThreadSummary, withStartedBy = true, withStars = t
   if (t.snoozedUntil) row.snoozedUntil = t.snoozedUntil;
   if (t.archivedAt) row.archivedAt = t.archivedAt;
   if (withStars && t.starredAt) row.starredAt = t.starredAt;
+  if (withForLaptop && t.forLaptopAt) row.forLaptopAt = t.forLaptopAt;
   // Changes only when Mike sends, which moves the status anyway, so it
   // costs no writes of its own.
   if (withAsked && t.asked) row.asked = t.asked;
@@ -167,6 +170,7 @@ export const INDEX_ROW_SHAPE = {
   snoozedUntil: 1,
   archivedAt: 1,
   starredAt: 1,
+  forLaptopAt: 1,
   coordinatorProjectId: 1,
   startedBy: { kind: 1, label: 1, icon: 1, threadTitle: 1, why: 1 },
   asked: 1,
@@ -184,12 +188,13 @@ type IndexTakes = {
   waitState: boolean;
   pool: boolean;
   coordinator: boolean;
+  forLaptop: boolean;
 };
 
 const indexSchemaMemo = new Map<string, { sid: string; shape: FieldShape }>();
 
 function indexSchemaFor(takes: IndexTakes): { sid: string; shape: FieldShape } {
-  const key = `${+takes.startedBy}${+takes.stars}${+takes.asked}${+takes.keywords}${+takes.mode}${+takes.waitState}${+takes.pool}${+takes.coordinator}`;
+  const key = `${+takes.startedBy}${+takes.stars}${+takes.asked}${+takes.keywords}${+takes.mode}${+takes.waitState}${+takes.pool}${+takes.coordinator}${+takes.forLaptop}`;
   const cached = indexSchemaMemo.get(key);
   if (cached) return cached;
   const s: Record<string, FieldShape> = { ...INDEX_ROW_SHAPE };
@@ -201,6 +206,7 @@ function indexSchemaFor(takes: IndexTakes): { sid: string; shape: FieldShape } {
   if (!takes.waitState) delete s.waitState;
   if (!takes.pool) delete s.poolId;
   if (!takes.coordinator) delete s.coordinatorProjectId;
+  if (!takes.forLaptop) delete s.forLaptopAt;
   const out = { sid: schemaId(s), shape: s as FieldShape };
   indexSchemaMemo.set(key, out);
   return out;
@@ -211,7 +217,7 @@ function legacyWriteKey(r: IndexRow): string {
   return digest(JSON.stringify(rest));
 }
 
-export function writeKey(r: IndexRow, takes: IndexTakes = { startedBy: true, stars: true, asked: true, keywords: true, mode: true, waitState: true, pool: true, coordinator: true }): { entry: string; sid: string; shape: FieldShape } {
+export function writeKey(r: IndexRow, takes: IndexTakes = { startedBy: true, stars: true, asked: true, keywords: true, mode: true, waitState: true, pool: true, coordinator: true, forLaptop: true }): { entry: string; sid: string; shape: FieldShape } {
   const { preview: _p, lastActivityAt: _l, ...rest } = r;
   const archived = Boolean(r.archivedAt);
   const { sid, shape } = indexSchemaFor(takes);
@@ -244,6 +250,8 @@ export class ThreadIndex {
     takesWaitState?: () => boolean;
     takesPool?: () => boolean;
     takesCoordinator?: () => boolean;
+    // Whether it knows `forLaptopAt` (API 139).
+    takesForLaptop?: () => boolean;
     // Whether the backend can answer with only the rows changed since the
     // last answer (API 29). Without it, every re-run reads every row.
     takesSince?: () => boolean;
@@ -628,12 +636,13 @@ export class ThreadIndex {
       waitState: this.deps.takesWaitState?.() ?? true,
       pool: this.deps.takesPool?.() ?? true,
       coordinator: this.deps.takesCoordinator?.() ?? true,
+      forLaptop: this.deps.takesForLaptop?.() ?? true,
     };
   }
 
   private mark(t: ThreadSummary): void {
     const takes = this.takes();
-    const row = toIndexRow(t, takes.startedBy, takes.stars, takes.asked, takes.keywords, takes.mode, takes.waitState, takes.pool, takes.coordinator);
+    const row = toIndexRow(t, takes.startedBy, takes.stars, takes.asked, takes.keywords, takes.mode, takes.waitState, takes.pool, takes.coordinator, takes.forLaptop);
     const curr = writeKey(row, takes);
     const have = this.sent.get(t.id);
     if (have === curr.entry) {

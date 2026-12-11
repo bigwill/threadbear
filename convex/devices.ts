@@ -265,7 +265,7 @@ export const threadForPush = internalQuery({
   args: { threadId: v.string() },
   // mac: the runner's name, for a thread on a Mac with a runner key of its
   // own (not byOwner), so its push can't pass for the main Mac's.
-  returns: v.union(v.null(), v.object({ title: v.string(), status: v.string(), preview: v.string(), needsYou: v.boolean(), atMac: v.boolean(), mac: v.optional(v.string()), pendingApproval: v.optional(v.any()) })),
+  returns: v.union(v.null(), v.object({ title: v.string(), status: v.string(), preview: v.string(), needsYou: v.boolean(), atMac: v.boolean(), mac: v.optional(v.string()), pendingApproval: v.optional(v.any()), forLaptop: v.optional(v.boolean()) })),
   handler: async (ctx, { threadId }) => {
     const t = await ctx.db
       .query('threads')
@@ -280,7 +280,7 @@ export const threadForPush = internalQuery({
     // Named unless it's the main key's runner and has no key of its own; one
     // with no row (never heartbeated) goes by its id (runnerName).
     const mac = runner?.byOwner && !(await hasLiveKey(ctx, t.runnerId)) ? undefined : await runnerName(ctx, t.runnerId);
-    return { title: t.title, status: t.status, preview: t.preview, needsYou: t.needsYou, atMac, ...(mac ? { mac } : {}), ...(t.pendingApproval ? { pendingApproval: t.pendingApproval } : {}) };
+    return { title: t.title, status: t.status, preview: t.preview, needsYou: t.needsYou, atMac, ...(mac ? { mac } : {}), ...(t.pendingApproval ? { pendingApproval: t.pendingApproval } : {}), ...(t.forLaptopAt ? { forLaptop: true } : {}) };
   },
 });
 

@@ -407,6 +407,9 @@ export type ThreadRecord = {
   outside?: OutsideMark;
   outsideAt?: string;
   starredAt?: string; // Mike starred it: the Starred section, oldest star first
+  // Put off to the laptop from the phone, and when (docs/protocol/threads.md,
+  // "For laptop"). Cleared when what the thread asks changes.
+  forLaptopAt?: string;
   preview: string;
   lastSeq: number;
   lastSeenSeq: number;

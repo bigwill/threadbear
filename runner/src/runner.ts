@@ -5608,6 +5608,8 @@ export class Runner {
     // shown me"): he brings it back and says it was wrongly hidden.
     verdict?: ArchiveVerdict | UnarchiveVerdict;
     starred?: boolean;
+    // The For laptop mark (docs/protocol/threads.md, "For laptop").
+    forLaptop?: boolean;
     // Out from under the thread that started it in the sidebar, or back
     // (docs/protocol/threads.md, "Nested threads").
     detached?: boolean;
@@ -6027,6 +6029,8 @@ export class Runner {
     }
     if (params.starred === true) rec.starredAt ??= this.isoNow();
     else if (params.starred === false) delete rec.starredAt;
+    if (params.forLaptop === true && !rec.archivedAt) rec.forLaptopAt ??= this.isoNow();
+    else if (params.forLaptop === false || rec.archivedAt) delete rec.forLaptopAt;
     if (params.detached !== undefined && rec.startedBy?.kind === 'thread' && rec.startedBy.threadId) {
       if (params.detached) rec.detached = true;
       else delete rec.detached;
@@ -6928,6 +6932,8 @@ export class Runner {
     if (st.rt.deleted || this.drainLost()) throw new Error('The thread was deleted.');
     this.flushDeltas(st);
     const log = this.store.log(st.rec.id);
+    // For laptop was about what it asked then (docs/protocol/threads.md).
+    if (body.type === 'turn.started' || body.type === 'approval.requested' || body.type === 'approval.resolved') delete st.rec.forLaptopAt;
     if (body.type === 'turn.completed' && body.outcome === 'completed' && this.coordinators) {
       const pending = body.needs === 'you' ? body.asks ?? [] : [];
       const { asks, carriedAsks } = this.coordinators.finishAsks(st.rec.id, pending, log.lastSeq + 1);
@@ -7226,6 +7232,7 @@ export class Runner {
       if (rec.quietlyArchived && rec.archivedBy === 'threadbear') s.quietlyArchived = { at: rec.quietlyArchived.at, why: rec.quietlyArchived.why };
     }
     if (rec.starredAt) s.starredAt = rec.starredAt;
+    if (rec.forLaptopAt) s.forLaptopAt = rec.forLaptopAt;
     if (rec.nativeSessionId && rec.sessionUsed) s.nativeSessionId = rec.nativeSessionId;
     if (rec.contextTokens !== undefined) s.contextTokens = rec.contextTokens;
     if (rec.sample) s.sample = true;

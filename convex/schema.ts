@@ -149,6 +149,9 @@ export const threadFields = {
   archivedAt: v.optional(v.string()),
   // Mike starred it: the phone's Starred section. Since API 27.
   starredAt: v.optional(v.string()),
+  // Put off to the laptop from a phone, and when (docs/protocol/threads.md,
+  // "For laptop"). Since API 139.
+  forLaptopAt: v.optional(v.string()),
   coordinatorProjectId: v.optional(v.string()),
   costUsd: v.optional(v.number()),
   projects: v.optional(v.array(v.object({ id: v.string(), title: v.string() }))),
@@ -710,6 +713,7 @@ export const appSchema = defineSchema({
     snoozedUntil: v.optional(v.string()),
     archivedAt: v.optional(v.string()),
     starredAt: v.optional(v.string()), // since API 27
+    forLaptopAt: v.optional(v.string()), // since API 139
     coordinatorProjectId: v.optional(v.string()), // since API 102
     // Who started it, when that wasn't Mike: the row's byline. Since API 23.
     startedBy: v.optional(v.object({ kind: v.string(), label: v.string(), icon: v.optional(v.string()), threadTitle: v.optional(v.string()), why: v.optional(v.string()) })),

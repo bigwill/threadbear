@@ -598,6 +598,10 @@ test('the sidebar keeps pool identity and omits it for older backends', () => {
   assert.equal(toIndexRow(pooled).poolId, 'personal');
   assert.equal(toIndexRow(pooled, true, true, true, true, true, true, false).poolId, undefined);
   assert.equal(toIndexRow({ ...pooled, poolId: undefined }).poolId, undefined);
+  // The For laptop mark, for another Mac's sidebar, from API 139.
+  const parked = { ...pooled, forLaptopAt: '2026-12-11T09:00:00.000Z' };
+  assert.equal(toIndexRow(parked).forLaptopAt, '2026-12-11T09:00:00.000Z');
+  assert.equal(toIndexRow(parked, true, true, true, true, true, true, true, true, false).forLaptopAt, undefined);
 });
 
 test('a sidebar field upgrade updates active rows without rewriting archived rows', async () => {
