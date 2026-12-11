@@ -488,6 +488,11 @@ struct InboxView: View {
             } else {
                 Button { hibernateTarget = thread } label: { Label("Hibernate…", systemImage: "moon.zzz") }
             }
+            if thread.forLaptopAt != nil {
+                Button { perform(thread, .forLaptop(false)) } label: { Label("Bring Back from Laptop", systemImage: "iphone") }
+            } else if model.canSendToLaptop, AskSize.of(thread) != nil {
+                Button { perform(thread, .forLaptop(true)) } label: { Label("For Laptop", systemImage: "laptopcomputer") }
+            }
             Button { model.archive(thread.threadId) } label: { Label("Archive", systemImage: "archivebox") }
             Button { renameTarget = thread } label: { Label("Rename…", systemImage: "pencil") }
             if thread.unread || thread.needsYou {
@@ -618,6 +623,16 @@ struct ThreadRow: View {
                 .overlay(alignment: .leading) {
                     if model.landing.contains(thread.threadId) {
                         // On its way to a new heading: the mark pops in as it lands.
+                    } else if forLaptop {
+                        // Sent to the laptop from a phone: a laptop where the
+                        // dot would be, as on the Mac, and no dot asking here.
+                        Image(systemName: "laptopcomputer")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(Look.faint)
+                            .frame(width: 12, height: 10)
+                            .offset(x: -20)
+                            .accessibilityLabel("For your laptop")
+                            .transition(Juice.popIn)
                     } else if done {
                         // Finished with nothing needed: a tick where the
                         // unread dot would be.
@@ -675,7 +690,10 @@ struct ThreadRow: View {
         let kind = RowStatus.kind(thread)
         return kind == .needsYou || (RowStatus.wantsYou(thread) && kind != .working) || done
     }
-    private var emphasised: Bool { RowStatus.wantsYou(thread) || RowStatus.kind(thread) == .needsYou || done }
+    private var emphasised: Bool { !forLaptop && (RowStatus.wantsYou(thread) || RowStatus.kind(thread) == .needsYou || done) }
+    /// Put off to the laptop and still wanting him, as the Mac's
+    /// `RowLook.for_laptop`: a row that's working again has moved on.
+    private var forLaptop: Bool { thread.forLaptopAt != nil && unread && !done }
 
     private var line2: String {
         var parts = [thread.placeText]

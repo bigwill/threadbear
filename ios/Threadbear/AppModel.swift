@@ -1230,6 +1230,8 @@ final class AppModel {
         if let i = args.firstIndex(of: "-ThreadbearCompose"), i + 1 < args.count { composeText = args[i + 1] }
         if let i = args.firstIndex(of: "-ThreadbearDraft"), i + 1 < args.count { draftText = args[i + 1] }
         if let i = args.firstIndex(of: "-ThreadbearSearch"), i + 1 < args.count { searchText = args[i + 1] }
+        // `-ThreadbearForLaptop <threadId>`: that thread sent to the laptop, as its For laptop button does.
+        if isFake, let i = args.firstIndex(of: "-ThreadbearForLaptop"), i + 1 < args.count { change(args[i + 1], .forLaptop(true)) }
         // `-ThreadbearScrollTo <threadId>`: start with the inbox scrolled to that row, to see the headings stick.
         if let i = args.firstIndex(of: "-ThreadbearScrollTo"), i + 1 < args.count { scrollToThreadId = args[i + 1] }
         // `-ThreadbearStart <text>`: start a thread with it, as the sheet's Start does.

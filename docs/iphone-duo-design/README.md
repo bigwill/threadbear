@@ -134,9 +134,8 @@ which widget families the outer screen shows.
 
 ## Where it stands
 
-11 Dec 2026, on a Linux box with no Swift, Kotlin or GPUI build. The runner,
-Convex and `desktop/core` are built and tested there; everything else below
-is written and not compiled.
+11 Dec 2026, now on Will's Mac (Xcode 26.5, so no iOS 27.1 SDK and none of
+the fold APIs yet).
 
 Done and tested:
 - Step 1, ask size: `end_turn`'s `size`, the runner, Convex (API 138).
@@ -145,28 +144,31 @@ Done and tested:
   and index row (API 139), `phone:update`'s `{ forLaptop }`, no push for a
   marked thread, the runner clearing it on a new turn or an approval asked
   or answered, and `RowLook.for_laptop` in `desktop/core`.
+- iOS kit: `AskSize`, `DecisionQueue`, the wire fields and the fake
+  backend's case. `swift test` in `ios/ThreadbearKit` passes (477 tests).
+- The iPhone app builds, and draws step 2 on an ordinary iPhone:
+  `ForLaptopBar` under `AsksCard` and `PendingCard` (the ask's size in
+  words, For laptop, then "For your laptop" and Bring back), the row's
+  laptop mark where the dot would be, and For Laptop / Bring Back in the
+  row's menu. Shot on sample data with `-ThreadbearForLaptop <threadId>`.
+- `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
+  the sidebar's laptop mark.
 
-Written, not compiled or run:
-- iOS kit: `AskSize.swift`, `DecisionQueue.swift`, `PhoneAsk.size`,
-  `PhoneThread.forLaptopAt`, `ThreadChange.forLaptop`, `CommandKey.forLaptop`,
-  the fake backend's case, and their tests (`AskSizeTests`,
-  `DecisionQueueTests`, `WireRowsTests`). `AppModel`: `canSendToLaptop`, the
-  optimistic value in `shown`, the case in `change`. Start with `swift test`
-  in `ios/ThreadbearKit`, then build the app.
+Written, not run:
 - Android kit: `size` and `forLaptopAt` decoded (`Models.kt`,
   `WireRowsTest.kt`). No button there yet.
-- `desktop/gpui/src/sidebar.rs`: the laptop mark where the dot would be, with
-  its tip, and `forLaptop` in the row dump. The spec is in
-  `features/inbox.feature` with its steps and `mock.forLaptop`; not run.
+- The desktop spec in `features/inbox.feature`, with its steps and
+  `mock.forLaptop`.
 - `./check.sh` has not been run on any of it.
 
 Not started:
-- No iPhone screen draws any of this yet: the For laptop button on
-  `AsksCard` and `PendingCard`, the "For your laptop" group, step 3's queue
-  screen and step 4's answer pad (`Posture`, the `-ThreadbearPosture` flag).
-- The website's mark (`look.for_laptop` says Not yet for iOS, Android and
-  web in `runner/src/draw-parity.ts`; flip each as it's drawn).
+- The "For your laptop" group, step 3's queue screen and step 4's answer
+  pad (`Posture`, the `-ThreadbearPosture` flag).
+- The website's and Android's mark (`look.for_laptop` says Not yet for both
+  in `runner/src/draw-parity.ts`; flip each as it's drawn).
 - A relayed `threads.update` with `forLaptop` (the desktop changing another
   runner's thread) is refused as unsupported: nothing on the desktop sets
   the mark yet, it only draws it.
 - Steps 5 and 6.
+- The branch is 8 commits behind upstream's main; bring that in through
+  docs/bringing-in-updates.md, not a plain merge.

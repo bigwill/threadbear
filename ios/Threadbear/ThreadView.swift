@@ -308,6 +308,7 @@ struct ThreadView: View {
                             // Its own state per question: a tapped button doesn't carry over to the next.
                             .id(pending.id)
                             .transition(Juice.cardGoes)
+                        if showsForLaptop(thread) { ForLaptopBar(thread: thread) }
                     } else if thread.isBusy || (thread.working != nil && !asksShowing(thread)) {
                         WorkingLine(text: thread.working, since: thread.isBusy && history.live != nil ? Turns.liveStart(messages) : nil)
                             .id("working:\(thread.status == .running)")
@@ -324,6 +325,7 @@ struct ThreadView: View {
                             if pickedFor != thread.asksSeq { picks = [:]; askNote = ""; pickedFor = thread.asksSeq }
                         }
                         .transition(Juice.cardGoes)
+                        if showsForLaptop(thread) { ForLaptopBar(thread: thread) }
                     } else if thread.status == .error {
                         Label("The last turn failed. Send a message to try again.", systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -740,6 +742,12 @@ struct ThreadView: View {
 
     private func showsAsks(_ thread: PhoneThread) -> Bool {
         nothingOnItsWay && (answeredAsks == nil || answeredAsks != thread.asksSeq)
+    }
+
+    /// For laptop goes under a card when the backend takes it (API 139), and
+    /// stays to bring the thread back once it's been sent.
+    private func showsForLaptop(_ thread: PhoneThread) -> Bool {
+        model.canSendToLaptop || thread.forLaptopAt != nil
     }
 
     /// An idle thread's card of asks is up (its sub-agents may still be working).

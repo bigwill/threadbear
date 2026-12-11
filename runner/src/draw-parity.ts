@@ -118,7 +118,7 @@ export const DRAWN: Record<string, DrawRow> = {
   'look.labelled': { what: 'Status in words (a timer only under Running)', ios: 'yes', android: 'yes', web: NOT_YET, sign: { ios: 'underRunning', android: 'underRunning' } },
   'look.done': { what: 'Done tick', ios: 'yes', android: 'yes', web: NOT_YET },
   'look.woke': { what: '"Woke up"', ios: 'yes', android: 'yes', web: NOT_YET },
-  'look.for_laptop': { what: 'For laptop mark: sent from a phone to answer on the laptop', ios: NOT_YET, android: NOT_YET, web: NOT_YET },
+  'look.for_laptop': { what: 'For laptop mark: sent from a phone to answer on the laptop', ios: 'yes', android: NOT_YET, web: NOT_YET, sign: { ios: 'forLaptop' } },
   'block.mermaid': { what: 'Diagram', ios: 'yes', android: 'yes', web: NOT_YET, sign: { android: 'MERMAID' } },
   'block.html': { what: 'Small page', ios: 'yes', android: 'yes', web: NOT_YET, sign: { android: 'HTML' } },
   'block.slack': { what: 'Slack draft', ios: 'yes', android: 'yes', web: 'yes', sign: { android: 'SLACK' } },
