@@ -4500,7 +4500,7 @@ impl Threadbear {
                     .collect()
             };
             json!({
-                "id": t.id, "title": t.title, "status": t.status, "needsYou": t.needs_you, "unread": look.unread, "hovered": hovered,
+                "id": t.id, "title": t.title, "status": t.status, "needsYou": t.needs_you, "unread": look.unread, "forLaptop": look.for_laptop, "hovered": hovered,
                 "background": (look.status == rows::RowStatus::Background).then(|| rows::background_short(&t.background_tasks())),
                 "job": rows::job_mark(t, &plain),
                 "waiting": t.waiting_for_room_until_ms().map(|u| rows::waiting_line(u, &clock)).or_else(|| t.waiting_for_network.as_ref().map(|_| "Waiting for connection".to_string())),
@@ -4870,6 +4870,21 @@ fn render_tile(
                 .flex()
                 .items_center()
                 .child(icon("checkmark", 10., p.progress))
+                .into_any_element(),
+        )
+    } else if look.for_laptop {
+        // Put off to the laptop from a phone: a laptop where the dot would be.
+        Some(
+            div()
+                .id(SharedString::from(format!("for-laptop-{}", t.id)))
+                .tip("Needs you. Sent here from your phone")
+                .absolute()
+                .left(px(-(LEADING + 10.) / 2. - 1.))
+                .top_0()
+                .bottom_0()
+                .flex()
+                .items_center()
+                .child(icon("laptopcomputer", 10., p.accent))
                 .into_any_element(),
         )
     } else if look.unread {

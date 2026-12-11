@@ -134,17 +134,39 @@ which widget families the outer screen shows.
 
 ## Where it stands
 
-11 Dec 2026, handed from a Linux box to Will's laptop.
+11 Dec 2026, on a Linux box with no Swift, Kotlin or GPUI build. The runner,
+Convex and `desktop/core` are built and tested there; everything else below
+is written and not compiled.
 
-- Done: this doc; step 1's ask size through the runner, Convex (API 138),
-  the tool definition and the iOS and Android models, with the runner's
-  tests passing.
-- Not compiled or run yet, as that box had no Swift or Kotlin toolchain:
-  `ios/ThreadbearKit/Sources/ThreadbearKit/AskSize.swift`, its
-  `AskSizeTests.swift`, the `size` field in `Turns.swift` and
-  `WireRowsTests.swift`, and Android's `Models.kt` and `WireRowsTest.kt`.
-  Run `swift test` in `ios/ThreadbearKit` and the Android kit's tests first.
-- `./check.sh` has not been run on the whole change.
-- Not started: step 0's `Posture.swift` and `-ThreadbearPosture` flag (now
-  only "which side of the fold", per "What the SDK says"), and steps 2 to 6.
-  Next is step 2, For laptop, runner and Convex side first.
+Done and tested:
+- Step 1, ask size: `end_turn`'s `size`, the runner, Convex (API 138).
+- Step 2, For laptop, as far as the desktop: `threads.update`'s
+  `forLaptop`, `forLaptopAt` on the record, the summary, the thread's row
+  and index row (API 139), `phone:update`'s `{ forLaptop }`, no push for a
+  marked thread, the runner clearing it on a new turn or an approval asked
+  or answered, and `RowLook.for_laptop` in `desktop/core`.
+
+Written, not compiled or run:
+- iOS kit: `AskSize.swift`, `DecisionQueue.swift`, `PhoneAsk.size`,
+  `PhoneThread.forLaptopAt`, `ThreadChange.forLaptop`, `CommandKey.forLaptop`,
+  the fake backend's case, and their tests (`AskSizeTests`,
+  `DecisionQueueTests`, `WireRowsTests`). `AppModel`: `canSendToLaptop`, the
+  optimistic value in `shown`, the case in `change`. Start with `swift test`
+  in `ios/ThreadbearKit`, then build the app.
+- Android kit: `size` and `forLaptopAt` decoded (`Models.kt`,
+  `WireRowsTest.kt`). No button there yet.
+- `desktop/gpui/src/sidebar.rs`: the laptop mark where the dot would be, with
+  its tip, and `forLaptop` in the row dump. The spec is in
+  `features/inbox.feature` with its steps and `mock.forLaptop`; not run.
+- `./check.sh` has not been run on any of it.
+
+Not started:
+- No iPhone screen draws any of this yet: the For laptop button on
+  `AsksCard` and `PendingCard`, the "For your laptop" group, step 3's queue
+  screen and step 4's answer pad (`Posture`, the `-ThreadbearPosture` flag).
+- The website's mark (`look.for_laptop` says Not yet for iOS, Android and
+  web in `runner/src/draw-parity.ts`; flip each as it's drawn).
+- A relayed `threads.update` with `forLaptop` (the desktop changing another
+  runner's thread) is refused as unsupported: nothing on the desktop sets
+  the mark yet, it only draws it.
+- Steps 5 and 6.

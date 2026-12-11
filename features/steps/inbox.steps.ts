@@ -38,6 +38,23 @@ Given('{string} is unread', async function (this: ThreadbearWorld, title: string
   await this.until(`"${title}" unread`, (d) => this.thread(d, title)?.unread);
 });
 
+// The For laptop mark, as a phone sets it (mock.forLaptop).
+Given('I sent {string} to my laptop from my phone', async function (this: ThreadbearWorld, title: string) {
+  await this.app.do({ cmd: 'mock', method: 'forLaptop', params: { title } });
+});
+
+When('I bring {string} back to my phone', async function (this: ThreadbearWorld, title: string) {
+  await this.app.do({ cmd: 'mock', method: 'forLaptop', params: { title, on: false } });
+});
+
+Then('{string} shows the laptop mark', async function (this: ThreadbearWorld, title: string) {
+  await this.until(`"${title}" with the laptop mark`, (d) => this.thread(d, title)?.forLaptop);
+});
+
+Then('{string} shows no laptop mark', async function (this: ThreadbearWorld, title: string) {
+  await this.until(`"${title}" without the laptop mark`, (d) => this.thread(d, title)?.forLaptop === false);
+});
+
 Then('{string} is no longer unread', async function (this: ThreadbearWorld, title: string) {
   await this.until(`"${title}" read`, (d) => this.thread(d, title)?.unread === false);
 });

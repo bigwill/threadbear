@@ -41,6 +41,8 @@ export type Thread = {
   status: string;
   needsYou: boolean;
   unread: boolean;
+  /** The laptop mark: sent here from a phone to answer on the laptop. */
+  forLaptop?: boolean;
   /** The sidebar row as drawn (sidebar specs). */
   place?: string;
   bold?: boolean;

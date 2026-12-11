@@ -158,6 +158,10 @@ pub struct ThreadSummary {
     pub woke: Option<Value>,
     #[serde(default, deserialize_with = "crate::wire::field")]
     pub starred_at: Option<String>,
+    /// Put off to the laptop from a phone, and when (docs/protocol/threads.md,
+    /// "For laptop"). The runner clears it when what the thread asks changes.
+    #[serde(default, deserialize_with = "crate::wire::field")]
+    pub for_laptop_at: Option<String>,
     /// A coordinator can arrive from another runner without its local registry.
     #[serde(default, deserialize_with = "crate::wire::field")]
     pub coordinator_project_id: Option<String>,

@@ -41,6 +41,9 @@ pub struct RowLook {
     pub done: bool,
     /// Back from hibernating by itself, not opened yet: "Woke up".
     pub woke: bool,
+    /// Sent here from a phone to be answered on the laptop: a laptop where
+    /// the dot would be.
+    pub for_laptop: bool,
 }
 
 impl RowLook {
@@ -51,6 +54,7 @@ impl RowLook {
         labelled: true,
         done: false,
         woke: false,
+        for_laptop: false,
     };
 
     /// `section` is the key of the heading it's under ("running" and so on).
@@ -81,6 +85,9 @@ impl RowLook {
         let emphasised = t.needs_you || status == RowStatus::NeedsYou || done;
         let labelled = !(status == RowStatus::Working && section == Some("running"));
         let woke = status == RowStatus::Time && t.woke.is_some();
+        // Only while it still wants him: the runner clears the mark when what
+        // it asks changes, and a row that's working again has moved on.
+        let for_laptop = t.for_laptop_at.is_some() && unread && !done;
         RowLook {
             status,
             unread,
@@ -88,6 +95,7 @@ impl RowLook {
             labelled,
             done,
             woke,
+            for_laptop,
         }
     }
 }
@@ -1581,6 +1589,17 @@ mod tests {
         let quiet = thread(json!({ "needs": "nothing" }));
         let look = RowLook::of(&quiet, Some("inbox"));
         assert!(!look.unread && !look.emphasised && !look.done);
+
+        // Sent to the laptop from a phone: the laptop mark while it still
+        // wants him, and not once it's working again or done.
+        let sent = "2026-12-11T09:00:00.000Z";
+        let parked = thread(
+            json!({ "status": "waiting", "needsYou": true, "lastSeq": 6, "forLaptopAt": sent }),
+        );
+        assert!(RowLook::of(&parked, Some("inbox")).for_laptop);
+        assert!(!RowLook::of(&asking, Some("inbox")).for_laptop);
+        let moved_on = thread(json!({ "status": "running", "forLaptopAt": sent }));
+        assert!(!RowLook::of(&moved_on, Some("running")).for_laptop);
 
         // A turn under way: under Running it doesn't say Working.
         let running = thread(json!({ "status": "running" }));

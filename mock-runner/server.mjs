@@ -1607,6 +1607,8 @@ async function dispatch(client, method, p) {
       }
       if (p.starred === true) s.starredAt ??= iso();
       else if (p.starred === false) delete s.starredAt;
+      if (p.forLaptop === true) s.forLaptopAt ??= iso();
+      else if (p.forLaptop === false) delete s.forLaptopAt;
       s.updatedAt = iso();
       broadcastSummary(s.id);
       return { thread: s };
@@ -1881,6 +1883,17 @@ async function dispatch(client, method, p) {
       // name never ran, and this one shadowed it (3 Dec).
       const t = [...threads.values()].find((x) => x.summary.title === p.title);
       if (!t) throw rpcError(-32602, `no thread called ${p.title}`);
+      return { thread: t.summary };
+    }
+    case 'mock.forLaptop': {
+      // The For laptop mark, as a phone sets it through the backend
+      // (docs/protocol/threads.md, "For laptop").
+      const t = [...threads.values()].find((x) => x.summary.title === p.title);
+      if (!t) throw rpcError(-32602, `no thread called ${p.title}`);
+      if (p.on === false) delete t.summary.forLaptopAt;
+      else t.summary.forLaptopAt ??= iso();
+      t.summary.updatedAt = iso();
+      broadcastSummary(t.summary.id);
       return { thread: t.summary };
     }
     case 'mock.convexKeyRequests': {

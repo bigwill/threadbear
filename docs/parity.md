@@ -175,6 +175,7 @@ pasted (`Desktop only for now.` for all three) is left out of this table.
 | Status in words (a timer only under Running) | `look.labelled` | Yes | Yes | No: Not drawn yet. |
 | Done tick | `look.done` | Yes | Yes | No: Not drawn yet. |
 | "Woke up" | `look.woke` | Yes | Yes | No: Not drawn yet. |
+| For laptop mark: sent from a phone to answer on the laptop | `look.for_laptop` | No: Not drawn yet. | No: Not drawn yet. | No: Not drawn yet. |
 
 ## Blocks in a reply (rich_block.rs, draft_block.rs)
 

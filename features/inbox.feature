@@ -26,6 +26,15 @@ Feature: The inbox
     When I open the thread "Tidy the imports in the uploader"
     Then "Tidy the imports in the uploader" is no longer unread
 
+  @sidebar.row.marks
+  Scenario: A thread sent to my laptop from my phone says so
+    Given "Make uploads resume after a crash" needs me
+    When I sent "Make uploads resume after a crash" to my laptop from my phone
+    Then "Make uploads resume after a crash" shows the laptop mark
+    And "Rename the Settings tabs" shows no laptop mark
+    When I bring "Make uploads resume after a crash" back to my phone
+    Then "Make uploads resume after a crash" shows no laptop mark
+
   @sidebar.search
   Scenario: Searching narrows the list to the threads that match
     When I search the threads for "poster"

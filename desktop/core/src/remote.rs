@@ -251,6 +251,10 @@ fn summary(row: &Value) -> Option<ThreadSummary> {
             .as_str()
             .filter(|s| parse_ms(s).is_some())
             .map(str::to_owned),
+        for_laptop_at: row["forLaptopAt"]
+            .as_str()
+            .filter(|s| parse_ms(s).is_some())
+            .map(str::to_owned),
         started_by: row.get("startedBy").filter(|v| !v.is_null()).cloned(),
         asked: row["asked"]
             .as_str()
