@@ -636,4 +636,8 @@
 //    and the hash of its file's path, for the runner's Live pages list
 //    (artifacts.list). A backend before it has no such function, so a
 //    runner lists only the pages it has seen opened itself.
-export const API_VERSION = 137;
+// 138: an open card's asks can carry `size` ("quick", "more" or "deep"), how
+//    much answering takes as the agent judged it, which the phone sorts its
+//    queue by. A backend before it would turn the row down, so the runner
+//    sends it the asks without.
+export const API_VERSION = 138;

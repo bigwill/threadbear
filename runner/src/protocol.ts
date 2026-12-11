@@ -1031,7 +1031,11 @@ export type NeedsWho = 'you' | 'nothing';
 // (suggested, an index into options) marked; he can always write his own.
 // optionNotes: with one reply, what each option does if Mike picks it, in
 // the options' order ("" for none); the card draws them under the labels.
-export type Ask = { action: string; taskId?: string; where?: string; reply?: string; why?: string; options?: string[]; optionNotes?: string[]; suggested?: number; links?: AskLink[] };
+// size: how much of the user the ask takes, as the agent judges it, which the
+// phone sorts by (docs/protocol/needs-you.md, "Ask size").
+export type AskSize = 'quick' | 'more' | 'deep';
+export const ASK_SIZES: readonly AskSize[] = ['quick', 'more', 'deep'];
+export type Ask = { action: string; taskId?: string; where?: string; reply?: string; why?: string; options?: string[]; optionNotes?: string[]; suggested?: number; links?: AskLink[]; size?: AskSize };
 // Somewhere to go to do or judge an ask: a web page, or a file or folder
 // on this Mac (an absolute or ~ path). The app shows each as a button.
 export type AskLink = { title: string; url: string };

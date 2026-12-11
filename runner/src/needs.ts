@@ -3,7 +3,7 @@
 // section his own instructions ask every agent to end with. No model call:
 // the agent that did the work is the one that knows.
 
-import { sentByAgent, type Ask, type AskLink, type NeedsWho, type OpenAsk, type PersistedEvent } from './protocol.ts';
+import { ASK_SIZES, sentByAgent, type Ask, type AskSize, type AskLink, type NeedsWho, type OpenAsk, type PersistedEvent } from './protocol.ts';
 import { hasLineBreak, replaceLinks } from './linear-text.ts';
 import { cutSafely, safeEnd } from './safe-cut.ts';
 import { MAX_NAMED_RUNS, namedRun, type NamedRun, type RunsWait } from './ci-runs.ts';
@@ -123,6 +123,8 @@ export function needsFromTool(input: unknown): Needs | undefined {
     }
     const links = linksFrom(r.links);
     if (links.length) ask.links = links;
+    // One of the three, or none: the phone's own rules sort an ask without.
+    if (ASK_SIZES.includes(r.size as AskSize)) ask.size = r.size as AskSize;
     asks.push(ask);
     if (asks.length === MAX_ASKS) break;
   }

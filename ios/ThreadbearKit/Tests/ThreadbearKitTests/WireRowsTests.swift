@@ -161,7 +161,7 @@ import Testing
         put(&f, "next", list(t.next) { (x: String) -> [String: JSONValue] in ["": .string(x)] })
         put(&f, "links", list(t.links) { (l: PhoneLink) -> [String: JSONValue] in ["title": .string(l.title), "url": .string(l.url), "icon": s(l.icon)] })
         put(&f, "asks", list(t.asks) { (a: PhoneAsk) -> [String: JSONValue] in
-            var x: [String: JSONValue] = ["action": .string(a.action), "why": s(a.why), "suggested": n(a.suggested), "ticked": b(a.ticked)]
+            var x: [String: JSONValue] = ["action": .string(a.action), "why": s(a.why), "suggested": n(a.suggested), "ticked": b(a.ticked), "size": s(a.size)]
             put(&x, "options", list(a.options) { (o: String) -> [String: JSONValue] in ["": .string(o)] })
             put(&x, "optionNotes", list(a.optionNotes) { (o: String) -> [String: JSONValue] in ["": .string(o)] })
             put(&x, "links", list(a.links) { (l: PhoneAskLink) -> [String: JSONValue] in ["title": .string(l.title), "url": .string(l.url)] })

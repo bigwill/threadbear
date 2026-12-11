@@ -2076,6 +2076,7 @@ export function buildThreadbearTools(
                 .optional()
                 .describe('For every decision or step: 2 to 4 answers. They can always write their own instead.'),
               suggested: z.number().int().optional().describe('Index into options of the answer you would pick.'),
+              size: z.enum(['quick', 'more', 'deep']).optional().describe('What answering takes: "quick" a tap on a phone, "more" a few words, "deep" a computer (a plan, diff or design to read).'),
               links: z
                 .array(
                   z.object({
@@ -2203,6 +2204,7 @@ export function buildThreadbearTools(
               why: z.string().min(1).describe('The rest of the ask\'s paragraph, read straight after action: what this is about and what you want back, in a sentence or two, so it makes sense without your message: "Your Slack draft to Emily names the automation guy Hayden; he\'s Pete. Say if I should fix it and send it." Never just a place. When the ask is several questions, end it with them as a short markdown list, one per line; the card draws the list. Don\'t list the options here: they are the buttons, and suggested marks your pick.'),
               options: z.array(z.string()).max(6).optional().describe('Likely answers to pick from, short: ["Merge", "Test locally first"]. Give them for every decision or yes/no question. They can always write their own instead.'),
               suggested: z.number().int().optional().describe('Index into options of the answer you would pick.'),
+              size: z.enum(['quick', 'more', 'deep']).optional().describe('What answering takes: "quick" a tap on a phone, "more" a few words, "deep" a computer (a plan, diff or design to read).'),
               links: z
                 .array(
                   z.object({

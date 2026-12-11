@@ -361,6 +361,8 @@ data class PhoneAsk(
     val suggested: Double? = null,
     val links: List<PhoneAskLink>? = null,
     val ticked: Boolean? = null,
+    /** What answering takes, as the agent judged it: "quick", "more" or "deep" (backend API 138). */
+    val size: String? = null,
 ) {
     /** What to pick from: its options, else the reply it wants ("done"). */
     val choices: List<String>
@@ -403,6 +405,7 @@ data class PhoneAsk(
             suggested = o.num("suggested"),
             links = o.arr("links")?.lossy { val l = it as JsonObject; PhoneAskLink(l.needStr("title"), l.needStr("url")) },
             ticked = o.bool("ticked"),
+            size = o.str("size"),
         )
     }
 }

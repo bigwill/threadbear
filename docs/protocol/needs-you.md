@@ -419,6 +419,17 @@ sub-agents above. `HELD_NUDGE` keeps the next turn from dropping the asks. No sa
   there lets the model's empty reply end the turn quietly (CLI 2.1.312;
   older CLIs ignore it and nudge as before). A refused `end_turn` is an
   error result, which doesn't count.
+- **Ask size.** An ask may say `size: "quick" | "more" | "deep"`: what
+  answering takes, as the agent judges it. Quick is a tap from a phone (an
+  approval, one of a few short answers); more is a few words or several
+  questions; deep needs a computer (a plan, a diff or a design to read).
+  The phone sorts by it (docs/iphone-duo-design/README.md): quick asks are
+  answered on the closed screen, more on the open one, and deep ones are
+  listed for the laptop. Anything else is dropped, and an ask with no size
+  (a session with the older tool definition, a card that isn't from
+  `end_turn`) is sorted by the phone's own rules (`AskSize` in
+  ThreadbearKit). It goes up with the thread's row from backend API 138;
+  an older backend gets the asks without it. The desktop doesn't read it.
 - **Next steps.** With `needs: "nothing"`, `end_turn` takes `next?: string[]` (up to three distinct strings ≤ 120 chars on `turn.completed`, dropped on `needs: "you"`), plus `nextPick?: "any" | "one"` and `nextSuggested?: number` (backend API 103). `nextPick: "one"` is emitted only when `next.length > 1` (absent means multi-pick `"any"`), and `nextSuggested` only with `nextPick: "one"` as a valid index into deduplicated `next`. Absent `nextPick` renders under "Or carry on" with multi-select ticks; `"one"` renders under "Or pick one" with radio circles and a star "Recommended" mark on `nextSuggested`. Clicking selects rather than sending. Pending `next`/`nextPick`/`nextSuggested` persist on `ThreadRecord.needs`: on a non-Mike wake (review, another thread, schedule, restart, waitFor), the runner reminds the agent once per turn and carries them forward if a Done turn omits `next` (`next: [...]` replaces, `next: []` clears, `needs: "you"` drops, and any message from Mike clears). Encourage real follow-ups and next-direction forks without filler (Mike, 30 Oct & 26 Nov 2026).
 - **Archiving itself.** `end_turn` also takes `archive?: true`. With
   `needs: "nothing"`, a turn that completes archives its own thread once

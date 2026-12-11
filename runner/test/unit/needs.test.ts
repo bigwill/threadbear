@@ -120,6 +120,19 @@ test('end_turn input: a decision keeps its why, options and a valid pick', () =>
   assert.equal(needsFromTool({ needs: 'you', asks: [{ action: 'a', options: Array.from({ length: 9 }, (_, i) => `o${i}`) }] })!.asks![0].options!.length, 6);
 });
 
+test('end_turn input: an ask says how big it is, for the phone to sort', () => {
+  // quick: one tap on the closed phone; more: the open phone; deep: the laptop
+  // (docs/protocol/needs-you.md, "Ask size").
+  for (const size of ['quick', 'more', 'deep'] as const) {
+    assert.deepEqual(needsFromTool({ asks: [{ question: 'Deploy it?', size }] })!.asks, [{ action: 'Deploy it?', size }]);
+    assert.deepEqual(needsFromTool({ needs: 'you', asks: [{ action: 'Deploy it?', why: 'CI is green.', size }] })!.asks, [{ action: 'Deploy it?', why: 'CI is green.', size }]);
+  }
+  // Anything else is no size, and the phone's own rules sort it.
+  for (const size of ['huge', '', 2, null, 'Quick']) {
+    assert.deepEqual(needsFromTool({ asks: [{ question: 'Deploy it?', size }] })!.asks, [{ action: 'Deploy it?' }]);
+  }
+});
+
 // Thread 95e13589, 17 Nov 2026: an older-form ask listed its two options in
 // why, in the other order, with "(my pick)" on one, as well as giving them as
 // buttons, and the card showed the list instead of notes under the buttons.

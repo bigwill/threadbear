@@ -148,7 +148,7 @@ class WireRowsTest {
             }))
         }
         f += under("asks", list(t.asks) { a ->
-            mapOf("action" to a.action, "why" to a.why, "suggested" to a.suggested, "ticked" to a.ticked) +
+            mapOf("action" to a.action, "why" to a.why, "suggested" to a.suggested, "ticked" to a.ticked, "size" to a.size) +
                 under("options", list(a.options) { mapOf("" to it) }) +
                 under("optionNotes", list(a.optionNotes) { mapOf("" to it) }) +
                 under("links", list(a.links) { mapOf("title" to it.title, "url" to it.url) })

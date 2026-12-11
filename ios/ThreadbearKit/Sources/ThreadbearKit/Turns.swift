@@ -361,8 +361,12 @@ public struct PhoneAsk: Codable, Sendable, Hashable {
     /// Web pages to go to; files on the Mac never come to the phone.
     public var links: [PhoneAskLink]?
     public var ticked: Bool?
+    /// What answering takes, as the agent judged it: "quick", "more" or
+    /// "deep" (backend API 138). A string, so a size this build doesn't
+    /// know still decodes; `AskSize` reads it.
+    public var size: String?
 
-    public init(action: String, why: String? = nil, reply: String? = nil, options: [String]? = nil, optionNotes: [String]? = nil, suggested: Double? = nil, links: [PhoneAskLink]? = nil, ticked: Bool? = nil) {
+    public init(action: String, why: String? = nil, reply: String? = nil, options: [String]? = nil, optionNotes: [String]? = nil, suggested: Double? = nil, links: [PhoneAskLink]? = nil, ticked: Bool? = nil, size: String? = nil) {
         self.action = action
         self.why = why
         self.reply = reply
@@ -371,6 +375,7 @@ public struct PhoneAsk: Codable, Sendable, Hashable {
         self.suggested = suggested
         self.links = links
         self.ticked = ticked
+        self.size = size
     }
 
     /// The paragraph the Mac shows (Decisions.paragraph): the action on one

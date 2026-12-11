@@ -255,6 +255,7 @@
                 "Waits"
               ],
               "suggested": 0,
+              "size": "quick",
               "links": [
                 {
                   "title": "Open PR",
@@ -339,6 +340,7 @@
         "asks.0.options.count": 2,
         "asks.0.optionNotes.count": 2,
         "asks.0.suggested": 0,
+        "asks.0.size": "quick",
         "asks.0.links.count": 1,
         "asks.0.links.0.url": "https://example.com/pr/1",
         "asks.0.ticked": false
