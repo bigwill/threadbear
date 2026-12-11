@@ -131,3 +131,20 @@ iPhone Duo", DTS forum thread 847644). It changed the plan in four places.
 
 Not found on any Apple page: point sizes and insets, the fold's own height,
 which widget families the outer screen shows.
+
+## Where it stands
+
+11 Dec 2026, handed from a Linux box to Will's laptop.
+
+- Done: this doc; step 1's ask size through the runner, Convex (API 138),
+  the tool definition and the iOS and Android models, with the runner's
+  tests passing.
+- Not compiled or run yet, as that box had no Swift or Kotlin toolchain:
+  `ios/ThreadbearKit/Sources/ThreadbearKit/AskSize.swift`, its
+  `AskSizeTests.swift`, the `size` field in `Turns.swift` and
+  `WireRowsTests.swift`, and Android's `Models.kt` and `WireRowsTest.kt`.
+  Run `swift test` in `ios/ThreadbearKit` and the Android kit's tests first.
+- `./check.sh` has not been run on the whole change.
+- Not started: step 0's `Posture.swift` and `-ThreadbearPosture` flag (now
+  only "which side of the fold", per "What the SDK says"), and steps 2 to 6.
+  Next is step 2, For laptop, runner and Convex side first.
