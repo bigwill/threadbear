@@ -277,6 +277,11 @@ public struct PhoneThread: Codable, Sendable, Hashable, Identifiable {
     @OptionalFlexibleDate public var archivedAt: Date?
     /// Mike starred it: the Starred section at the top (backend API 27).
     @OptionalFlexibleDate public var starredAt: Date?
+    /// Put off to the laptop from a phone, and when (backend API 139;
+    /// docs/protocol/threads.md, "For laptop"): out of the queue of things
+    /// to answer here, listed under For your laptop. The runner clears it
+    /// when what the thread asks changes.
+    @OptionalFlexibleDate public var forLaptopAt: Date?
     @OptionalCoordinatorProject public var coordinatorProjectId: String?
     public var costUsd: Double?
     public var projects: [ProjectRef]?
@@ -349,8 +354,10 @@ public struct PhoneThread: Codable, Sendable, Hashable, Identifiable {
         asks: [PhoneAsk]? = nil, asksSeq: Double? = nil, next: [String]? = nil,
         nextPick: String? = nil, nextSuggested: Double? = nil,
         needs: String? = nil, pendingReviews: Double? = nil, waitingForRoom: PhoneWaitingForRoom? = nil,
-        links: [PhoneLink]? = nil, asked: String? = nil, looseEnds: [PhoneLooseEnd]? = nil, waitState: String? = nil, coordinatorProjectId: String? = nil
+        links: [PhoneLink]? = nil, asked: String? = nil, looseEnds: [PhoneLooseEnd]? = nil, waitState: String? = nil, coordinatorProjectId: String? = nil,
+        forLaptopAt: Date? = nil
     ) {
+        self._forLaptopAt = OptionalFlexibleDate(wrappedValue: forLaptopAt)
         self._coordinatorProjectId = OptionalCoordinatorProject(wrappedValue: coordinatorProjectId)
         self.waitState = waitState
         self.looseEnds = looseEnds
@@ -1091,6 +1098,10 @@ public enum BackendCompatibility {
     /// From 27 threads can be starred (phone:update's `star`). Older backends
     /// would refuse it, so the phone doesn't offer it.
     public static let starsAPIVersion = 27
+    /// From 139 a thread can be put off to the laptop (phone:update's
+    /// `forLaptop`, and `forLaptopAt` on its row). Older backends would
+    /// refuse it, so the phone doesn't offer it.
+    public static let forLaptopAPIVersion = 139
     /// From 8 phone:share shares a thread by link (and thread rows carry
     /// `share` from 7). Older backends don't have it, so the phone doesn't offer it.
     public static let shareAPIVersion = 8
@@ -1525,6 +1536,9 @@ public enum ThreadChange: Sendable, Hashable {
     case markSeen
     case rename(String)
     case star(Bool)
+    /// The For laptop mark: only for a backend of
+    /// `BackendCompatibility.forLaptopAPIVersion` or later.
+    case forLaptop(Bool)
     /// Change model, effort, pool or login (backend API 107).
     case settings(ThreadSettingsChange)
 
@@ -1539,6 +1553,7 @@ public enum ThreadChange: Sendable, Hashable {
         case .markSeen: ["markSeen": true]
         case let .rename(title): ["title": .string(title)]
         case let .star(on): ["star": .bool(on)]
+        case let .forLaptop(on): ["forLaptop": .bool(on)]
         case let .settings(change): change.json
         }
     }

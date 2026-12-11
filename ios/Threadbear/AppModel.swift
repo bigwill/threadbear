@@ -184,6 +184,8 @@ final class AppModel {
 
     /// Whether this backend takes photos. The demo does, so App Review sees it.
     var canStar: Bool { isFake || (apiVersion ?? 0) >= BackendCompatibility.starsAPIVersion }
+    /// Whether a thread can be put off to the laptop (backend API 139).
+    var canSendToLaptop: Bool { isFake || (apiVersion ?? 0) >= BackendCompatibility.forLaptopAPIVersion }
     /// Whether a thread can be shared by link from here (backend API 8, phone:share).
     var canShare: Bool { isFake || (apiVersion ?? 0) >= BackendCompatibility.shareAPIVersion }
     /// Where a shared thread's link goes: the website (ThreadSharing.site).
@@ -1304,6 +1306,9 @@ final class AppModel {
         if commands[.star(id)].holdsChange, let on = commands.value(.star(id)) {
             t.starredAt = on == "on" ? (t.starredAt ?? now) : nil
         }
+        if commands[.forLaptop(id)].holdsChange, let on = commands.value(.forLaptop(id)) {
+            t.forLaptopAt = on == "on" ? (t.forLaptopAt ?? now) : nil
+        }
         // Read here: it stops wanting Mike unless asks are still open, as
         // the runner will say. Woken or brought back: the runner's wait
         // state is from before, so the phone's own rule draws it until the
@@ -1344,6 +1349,7 @@ final class AppModel {
         let key: CommandKey, value: String?, verb: String
         switch change {
         case let .star(on): (key, value, verb) = (.star(threadId), on ? "on" : "off", on ? "star" : "unstar")
+        case let .forLaptop(on): (key, value, verb) = (.forLaptop(threadId), on ? "on" : "off", on ? "send to your laptop" : "bring back")
         case .wake: (key, value, verb) = (.wake(threadId), nil, "wake")
         case .markSeen: (key, value, verb) = (.markSeen(threadId), nil, "mark as read")
         case .unarchive: (key, value, verb) = (.unarchive(threadId), nil, "bring back")
@@ -1364,6 +1370,7 @@ final class AppModel {
         }
         // Starring again while one's on its way: the newest tap wins.
         if case .star = change, commands[key].holdsChange { commands.forget(key) }
+        if case .forLaptop = change, commands[key].holdsChange { commands.forget(key) }
         let serialized: Bool
         switch change {
         case .unarchive, .wake: serialized = true

@@ -1097,6 +1097,9 @@ public final class FakeBackend: Backend, @unchecked Sendable {
             case let .star(on):
                 let starredAt = s.threadsById[threadId]?.starredAt
                 s.threadsById[threadId]?.starredAt = on ? (starredAt ?? .now) : nil
+            case let .forLaptop(on):
+                let forLaptopAt = s.threadsById[threadId]?.forLaptopAt
+                s.threadsById[threadId]?.forLaptopAt = on ? (forLaptopAt ?? .now) : nil
             case let .settings(change):
                 guard let thread = s.threadsById[threadId] else { return }
                 let runner = s.runnerList.first { $0.runnerId == thread.runnerId }

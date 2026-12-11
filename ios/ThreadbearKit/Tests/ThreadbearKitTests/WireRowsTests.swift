@@ -145,6 +145,7 @@ import Testing
         f["keywords"] = s(t.keywords)
         f["archivedAt"] = ms(t.archivedAt)
         f["starredAt"] = ms(t.starredAt)
+        f["forLaptopAt"] = ms(t.forLaptopAt)
         f["costUsd"] = n(t.costUsd)
         f["working"] = s(t.working)
         f["earliestSeq"] = n(t.earliestSeq)

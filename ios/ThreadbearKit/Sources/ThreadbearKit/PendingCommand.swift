@@ -203,6 +203,8 @@ public enum CommandKey: Hashable, Sendable {
     case hibernate(String)
     case rename(String)
     case star(String)
+    /// The For laptop mark being set or cleared.
+    case forLaptop(String)
     case wake(String)
     case markSeen(String)
     case unarchive(String)

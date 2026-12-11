@@ -206,6 +206,8 @@ data class PhoneThread(
     val asked: String? = null,
     val archivedAt: Instant? = null,
     val starredAt: Instant? = null,
+    /** Put off to the laptop from a phone, and when (backend API 139). */
+    val forLaptopAt: Instant? = null,
     val coordinatorProjectId: String? = null,
     val costUsd: Double? = null,
     val projects: List<ProjectRef>? = null,
@@ -321,6 +323,7 @@ data class PhoneThread(
             asked = o.str("asked"),
             archivedAt = o.date("archivedAt"),
             starredAt = o.date("starredAt"),
+            forLaptopAt = o.date("forLaptopAt"),
             coordinatorProjectId = o.str("coordinatorProjectId")?.takeIf { it.isNotBlank() },
             costUsd = o.num("costUsd"),
             projects = o.arr("projects")?.lossy { val p = it as JsonObject; ProjectRef(p.needStr("id"), p.needStr("title")) },

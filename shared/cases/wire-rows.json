@@ -43,6 +43,7 @@
           "keywords": "inbox order sort",
           "archivedAt": "2026-11-18T05:30:00.000Z",
           "starredAt": "2026-11-19T22:00:00.000Z",
+          "forLaptopAt": "2026-11-19T22:00:00.000Z",
           "costUsd": 1.25,
           "projects": [
             {
@@ -171,6 +172,7 @@
         "asked": "Can you fix the order?",
         "archivedAt": 1794979800000,
         "starredAt": 1795125600000,
+        "forLaptopAt": 1795125600000,
         "costUsd": 1.25,
         "projects.count": 1,
         "projects.0.id": "p1",

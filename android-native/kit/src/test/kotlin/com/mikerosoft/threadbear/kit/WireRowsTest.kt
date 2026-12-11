@@ -127,7 +127,7 @@ class WireRowsTest {
             "unread" to t.unread, "preview" to t.preview, "lastActivityAt" to ms(t.lastActivityAt), "snoozedUntil" to ms(t.snoozedUntil),
             "snoozedUntilRestart" to t.snoozedUntilRestart, "wakeNote" to t.wakeNote, "woke.at" to ms(t.woke?.at), "woke.since" to ms(t.woke?.since),
             "startedBy.kind" to t.startedBy?.kind, "startedBy.label" to t.startedBy?.label, "startedBy.icon" to t.startedBy?.icon,
-            "startedBy.why" to t.startedBy?.why, "asked" to t.asked, "archivedAt" to ms(t.archivedAt), "starredAt" to ms(t.starredAt),
+            "startedBy.why" to t.startedBy?.why, "asked" to t.asked, "archivedAt" to ms(t.archivedAt), "starredAt" to ms(t.starredAt), "forLaptopAt" to ms(t.forLaptopAt),
             "costUsd" to t.costUsd, "working" to t.working, "earliestSeq" to t.earliestSeq, "asksSeq" to t.asksSeq, "needs" to t.needs,
             "pendingReviews" to t.pendingReviews, "waitingForRoom.until" to t.waitingForRoom?.until,
             "waitingForRoom.accountId" to t.waitingForRoom?.accountId, "waitingForNetwork.since" to t.waitingForNetwork?.since,
