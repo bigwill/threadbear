@@ -25,6 +25,8 @@ struct ForLaptopBar: View {
                 Text(Self.says(size))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 8)
             Button {
@@ -41,6 +43,8 @@ struct ForLaptopBar: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(.secondary)
+            // Its words stay on one line; the size beside it gives way.
+            .fixedSize(horizontal: true, vertical: false)
             .accessibilityHint(sent ? "Asks about this here again" : "Stops asking about this on your phone until you answer it on your laptop")
         }
         .padding(.horizontal, 4)

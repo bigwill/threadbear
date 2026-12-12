@@ -55,7 +55,7 @@ public final class FakeBackend: Backend, @unchecked Sendable {
     /// for the new thread sheet's runner picker. Left out of the usual samples.
     /// `queued`: with the runner offline, a3 already has two messages
     /// waiting for it, for the screenshots.
-    public init(now: Date = .now, turnDelay: Duration = .seconds(2), runnerOnline: Bool = true, listDelay: Duration = .zero, pictures: Bool = false, long: Bool = false, secret: Bool = false, diagrams: Bool = false, code: Bool = false, runners: Bool = false, queued: Bool = false, many: Bool = false, loginMoved: Bool = false) {
+    public init(now: Date = .now, turnDelay: Duration = .seconds(2), runnerOnline: Bool = true, listDelay: Duration = .zero, pictures: Bool = false, long: Bool = false, secret: Bool = false, diagrams: Bool = false, code: Bool = false, runners: Bool = false, queued: Bool = false, many: Bool = false, loginMoved: Bool = false, questions: Bool = false) {
         let sample = Self.sample(now: now)
         threadsById = Dictionary(uniqueKeysWithValues: sample.threads.map { ($0.threadId, $0) })
         messagesById = sample.messages
@@ -89,6 +89,11 @@ public final class FakeBackend: Backend, @unchecked Sendable {
         }
         if many {
             for thread in Self.manyThreads(now: now) { threadsById[thread.threadId] = thread }
+        }
+        if questions {
+            let thread = Self.questionsThread(now: now)
+            threadsById[thread.thread.threadId] = thread.thread
+            messagesById[thread.thread.threadId] = thread.messages
         }
         if secret {
             let thread = Self.secretThread(now: now)
@@ -178,6 +183,37 @@ public final class FakeBackend: Backend, @unchecked Sendable {
             PhoneMessage(seq: 1, role: .user, text: "Deploy the docs site when the build's green", at: ago(6)),
             PhoneMessage(seq: 2, role: .tool, text: "Run the docs build", toolKind: "command", at: ago(4)),
             PhoneMessage(seq: 3, role: .assistant, text: "The build's green. I need a deploy token to go on.", at: ago(1)),
+        ]
+        return (thread, messages)
+    }
+
+    // MARK: A thread asking several questions
+
+    /// `-ThreadbearQuestions`: one thread waiting on three questions, one of
+    /// them pick-many, for the answer pad taking them one at a time. Left
+    /// out of the usual samples.
+    private static func questionsThread(now: Date) -> (thread: PhoneThread, messages: [PhoneMessage]) {
+        let ago = { (minutes: Double) in now.addingTimeInterval(-minutes * 60) }
+        let thread = PhoneThread(
+            threadId: "questions", title: "Weekly digest email", cwd: "~/code/garden-planner", status: .waiting, needsYou: true,
+            preview: "The digest is built and sends to me fine. Three things to settle before it goes to everyone.",
+            lastActivityAt: ago(2), projects: [ProjectRef(id: "p_garden", title: "Garden planner")],
+            pendingApproval: .question(id: "q3", questions: [
+                Question(question: "When should the digest go out?", header: "Day", options: [
+                    .init(label: "Monday morning", description: "Starts the week with what's due"),
+                    .init(label: "Friday afternoon", description: "A look back at the week"),
+                ]),
+                Question(question: "What goes in it?", header: "Sections", multiSelect: true, options: [
+                    .init(label: "Due this week"), .init(label: "Harvest log"), .init(label: "Weather"), .init(label: "Tips"),
+                ]),
+                Question(question: "Who gets it to begin with?", header: "Audience", options: [
+                    .init(label: "Everyone", description: "All 412 people with an account"),
+                    .init(label: "Opt in", description: "Only those who tick the box in Settings"),
+                ]),
+            ]))
+        let messages = [
+            PhoneMessage(seq: 1, role: .user, text: "Build the weekly digest email", at: ago(40)),
+            PhoneMessage(seq: 2, role: .assistant, text: "The digest is built and sends to me fine. Three things to settle before it goes to everyone.", at: ago(2)),
         ]
         return (thread, messages)
     }

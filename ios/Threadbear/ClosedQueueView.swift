@@ -13,15 +13,9 @@ struct ClosedQueueView: View {
     @State private var showingAll = false
     /// The ask in front, kept while it's still waiting so a queue that
     /// reorders under him doesn't swap the card.
-    /// `-ThreadbearQueueFront <threadId>` starts on that one, for screenshots.
-    @State private var frontId: String? = {
-        let args = ProcessInfo.processInfo.arguments
-        guard let i = args.firstIndex(of: "-ThreadbearQueueFront"), i + 1 < args.count else { return nil }
-        return args[i + 1]
-    }()
-    /// The card of asks answered from here, by thread, until the runner
-    /// takes the answer and the thread moves on.
-    @State private var answered: [String: Double] = [:]
+    @State private var frontId: String? = QueueLaunch.front
+    /// Answered from here and not yet taken by the runner.
+    @State private var answered = QueueAnswers()
     /// A bigger ask he chose to answer on this screen anyway.
     @State private var answeringHere: Set<String> = []
     @State private var picks: [Int: Int] = [:]
@@ -29,20 +23,11 @@ struct ClosedQueueView: View {
     @State private var sending: String?
     @State private var moves = 0
 
-    private var queue: DecisionQueue {
-        let s = model.sections
-        var queue = DecisionQueue.build(s.starred + s.inbox + s.running + s.scheduled, now: model.now)
-        queue.asks.removeAll { item in
-            guard let seq = answered[item.id] else { return false }
-            return item.thread.pendingApproval == nil && item.thread.asksSeq == seq
-        }
-        return queue
-    }
+    private var queue: DecisionQueue { model.decisionQueue(hiding: answered) }
 
     var body: some View {
         if showingAll {
-            InboxView()
-                .safeAreaInset(edge: .bottom) { backToQueue }
+            InboxOverQueue { showingAll = false }
         } else {
             let queue = queue
             let front = queue.front(keeping: frontId)
@@ -108,20 +93,6 @@ struct ClosedQueueView: View {
         if !queue.asks.isEmpty, !queue.forLaptop.isEmpty { parts.append("\(queue.forLaptop.count) for your laptop") }
         if !queue.asks.isEmpty, !queue.working.isEmpty { parts.append("\(queue.working.count) working") }
         return parts.joined(separator: " · ")
-    }
-
-    private var backToQueue: some View {
-        Button {
-            showingAll = false
-        } label: {
-            Label("Back to what's waiting", systemImage: "chevron.down")
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-        }
-        .buttonStyle(.plain)
-        .background(.regularMaterial, in: Capsule())
-        .padding(.bottom, 6)
     }
 
     // MARK: The ask in front
@@ -366,16 +337,14 @@ struct ClosedQueueView: View {
         let answers = AskAnswer.answers(asks: asks, picks: picked).map(\.answer)
         guard !answers.isEmpty else { return }
         let message = AskAnswer.message(asks: asks, picks: picked, extra: note.trimmingCharacters(in: .whitespacesAndNewlines))
-        let epoch = model.currentPairingEpoch
         let id = thread.threadId
         sending = id
         Task {
             defer { sending = nil }
             do {
-                guard let backend = model.liveBackend(forPairing: epoch) else { throw TransportError.server("Not connected.") }
-                _ = try await backend.send(threadId: id, text: message, answers: answers, images: [], videos: [])
+                try await model.sendFromQueue(message, answers: answers, to: id)
                 let next = queue.next(after: id)?.id
-                if let seq = thread.asksSeq { answered[id] = seq }
+                answered.sent(thread)
                 frontId = next
             } catch {
                 model.report(error)

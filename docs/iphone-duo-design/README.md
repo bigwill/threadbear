@@ -162,6 +162,18 @@ Done and tested:
   the taps and the swipe have not been tried by hand, and the round-two
   mockup page couldn't be opened from this Mac's account, so the layout
   follows this doc's words, not a side-by-side with O5.
+- Step 4, the answer pad: `-ThreadbearPosture laptop` (or `flat`) shows
+  `AnswerPadView`. The top half is the ask in its context; the bottom half
+  has large keys saying what each does, a note by voice with the keyboard a
+  level down, For laptop, Skip, Send when a tap alone doesn't answer, and a
+  rail of the waiting threads ending in All threads. Several questions go
+  one at a time with "1 of 3". A secret gets its own card in the pad. With
+  nothing waiting: tiles for what's running above, what's for the laptop
+  below. The steps and keys are `ThreadbearKit/AnswerPad.swift`
+  (`AnswerPadTests`). Built and shot on sample data (`-ThreadbearQuestions`
+  adds a thread with three questions); nothing has been tapped, spoken or
+  typed by hand, and the halves are half the screen each, not the fold's
+  own frame.
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
@@ -173,11 +185,14 @@ Written, not run:
 - `./check.sh` has not been run on any of it.
 
 Not started:
-- Step 4's answer pad.
+- The pad doesn't show an ask's links (See the preview), and a permission
+  takes no note.
+- The two halves placed from the fold (`reservedRegions`, `ArrangementView`).
 - Reading the posture from the hardware: only the launch flag sets it, so
   a real Duo still shows the inbox. It needs the iOS 27.1 SDK.
 - An answer sent from the queue isn't followed until the runner takes it,
   as the thread's own screen does (`WaitingSends`): the ask just leaves.
+  The same from the pad.
 - The website's and Android's mark (`look.for_laptop` says Not yet for both
   in `runner/src/draw-parity.ts`; flip each as it's drawn).
 - A relayed `threads.update` with `forLaptop` (the desktop changing another
