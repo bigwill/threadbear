@@ -85,7 +85,10 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if model.isPaired {
+            if model.isPaired, model.posture == .closed {
+                // The Duo's outer screen: the queue of asks, with the inbox behind All threads.
+                ClosedQueueView()
+            } else if model.isPaired {
                 InboxView()
             } else {
                 PairView()

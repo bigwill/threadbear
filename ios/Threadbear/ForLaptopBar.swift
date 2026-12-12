@@ -9,6 +9,8 @@ import ThreadbearKit
 struct ForLaptopBar: View {
     @Environment(AppModel.self) private var model
     let thread: PhoneThread
+    /// Just before it's sent to the laptop, for the queue to move on.
+    var sending: () -> Void = {}
     @State private var taps = 0
 
     private var sent: Bool { thread.forLaptopAt != nil }
@@ -27,6 +29,7 @@ struct ForLaptopBar: View {
             Spacer(minLength: 8)
             Button {
                 taps += 1
+                if !sent { sending() }
                 model.change(thread.threadId, .forLaptop(!sent))
             } label: {
                 if sent {

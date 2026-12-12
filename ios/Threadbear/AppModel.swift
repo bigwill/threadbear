@@ -1171,6 +1171,9 @@ final class AppModel {
     /// On the sample threads (FakeBackend) rather than a real deployment:
     /// the demo from the pair screen, or `-ThreadbearFake` for screenshots.
     private(set) var isFake = false
+    /// How the phone's held, which picks the screen. Only `-ThreadbearPosture`
+    /// sets it until the fold's APIs can be built (ThreadbearKit/Posture.swift).
+    let posture = Posture(launchArguments: ProcessInfo.processInfo.arguments)
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -1230,8 +1233,10 @@ final class AppModel {
         if let i = args.firstIndex(of: "-ThreadbearCompose"), i + 1 < args.count { composeText = args[i + 1] }
         if let i = args.firstIndex(of: "-ThreadbearDraft"), i + 1 < args.count { draftText = args[i + 1] }
         if let i = args.firstIndex(of: "-ThreadbearSearch"), i + 1 < args.count { searchText = args[i + 1] }
-        // `-ThreadbearForLaptop <threadId>`: that thread sent to the laptop, as its For laptop button does.
-        if isFake, let i = args.firstIndex(of: "-ThreadbearForLaptop"), i + 1 < args.count { change(args[i + 1], .forLaptop(true)) }
+        // `-ThreadbearForLaptop <threadId,...>`: those threads sent to the laptop, as its For laptop button does.
+        if isFake, let i = args.firstIndex(of: "-ThreadbearForLaptop"), i + 1 < args.count {
+            for id in args[i + 1].split(separator: ",") { change(String(id), .forLaptop(true)) }
+        }
         // `-ThreadbearScrollTo <threadId>`: start with the inbox scrolled to that row, to see the headings stick.
         if let i = args.firstIndex(of: "-ThreadbearScrollTo"), i + 1 < args.count { scrollToThreadId = args[i + 1] }
         // `-ThreadbearStart <text>`: start a thread with it, as the sheet's Start does.

@@ -849,6 +849,7 @@ public final class FakeBackend: Backend, @unchecked Sendable {
                 // The next turn closes the card, as on the runner.
                 s.threadsById[threadId]?.asks = nil
                 s.threadsById[threadId]?.asksSeq = nil
+                s.threadsById[threadId]?.needs = nil
                 s.threadsById[threadId]?.next = nil
                 s.threadsById[threadId]?.status = .running
                 s.threadsById[threadId]?.working = "Bear with me"
@@ -1344,7 +1345,7 @@ public final class FakeBackend: Backend, @unchecked Sendable {
                                         optionNotes: ["I merge, deploy and check the live site", "It stays on the preview for now"],
                                         suggested: 0,
                                         links: [PhoneAskLink(title: "See the preview", url: "https://example.com")])],
-                        asksSeq: 126),
+                        asksSeq: 126, needs: "you"),
             PhoneThread(threadId: "a4", title: "Tidy up old feature flags", cwd: "~/code/api",
                         poolId: "main", modelInUse: "sonnet", effortInUse: "medium",
                         preview: "Removed six flags nothing reads any more.", lastActivityAt: ago(190),

@@ -151,6 +151,17 @@ Done and tested:
   words, For laptop, then "For your laptop" and Bring back), the row's
   laptop mark where the dot would be, and For Laptop / Bring Back in the
   row's menu. Shot on sample data with `-ThreadbearForLaptop <threadId>`.
+- Step 0's posture and step 3, the closed screen: `ThreadbearKit/Posture.swift`
+  and `-ThreadbearPosture closed`, which shows `ClosedQueueView` in place
+  of the inbox. One ask in front with the thread's own card (a tap
+  answers), the next two peeking from the bottom edge (tap or swipe up), a
+  bigger ask with "Open the phone to answer" and Answer here, For laptop on
+  each, and with nothing waiting what's working and what's for the laptop
+  with Bring back. All threads puts the inbox over it. Built and shot on
+  sample data (`-ThreadbearQueueFront <threadId>` picks the one in front);
+  the taps and the swipe have not been tried by hand, and the round-two
+  mockup page couldn't be opened from this Mac's account, so the layout
+  follows this doc's words, not a side-by-side with O5.
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
@@ -162,8 +173,11 @@ Written, not run:
 - `./check.sh` has not been run on any of it.
 
 Not started:
-- The "For your laptop" group, step 3's queue screen and step 4's answer
-  pad (`Posture`, the `-ThreadbearPosture` flag).
+- Step 4's answer pad.
+- Reading the posture from the hardware: only the launch flag sets it, so
+  a real Duo still shows the inbox. It needs the iOS 27.1 SDK.
+- An answer sent from the queue isn't followed until the runner takes it,
+  as the thread's own screen does (`WaitingSends`): the ask just leaves.
 - The website's and Android's mark (`look.for_laptop` says Not yet for both
   in `runner/src/draw-parity.ts`; flip each as it's drawn).
 - A relayed `threads.update` with `forLaptop` (the desktop changing another
