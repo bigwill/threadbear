@@ -38,6 +38,11 @@ struct AnswerRow: View {
 }
 
 /// The ask in front: whose it is, what it asks, and the command if it has one.
+/// What it asks and the command can hold anything an agent wrote (a path, a
+/// token in a command line), so they're marked private: the system blanks
+/// them while the phone is locked and shows them once it knows it's him,
+/// as it does a notification's preview. The thread's title stays, as it
+/// does in a notification.
 struct AskLines: View {
     var ask: QueueGlance.Ask
     var promptLines = 2
@@ -51,10 +56,10 @@ struct AskLines: View {
                 }
             }
             if !ask.prompt.isEmpty {
-                Text(ask.prompt).font(.footnote).foregroundStyle(.secondary).lineLimit(promptLines)
+                Text(ask.prompt).font(.footnote).foregroundStyle(.secondary).lineLimit(promptLines).privacySensitive()
             }
             if let code = ask.code {
-                Text(code).font(.system(.caption, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+                Text(code).font(.system(.caption, design: .monospaced)).lineLimit(1).truncationMode(.middle).privacySensitive()
             }
             if ask.answers.isEmpty {
                 Label(ask.says, systemImage: "iphone").font(.caption.weight(.medium)).foregroundStyle(.secondary)

@@ -202,6 +202,11 @@ Done and tested:
   the Lock Screen and in the island, Allow tapped there, both widgets
   placed on the Home Screen, Allow tapped on the medium one; each moved
   the queue on. A tap elsewhere opens the thread (`threadbear://thread/<id>`).
+  What an ask says and its command are marked `privacySensitive`, for the
+  system to blank on a locked phone; the simulator has no passcode, so
+  that blanking has not been seen, and it needs a look on a real phone
+  before this ships. The command isn't scrubbed for secrets either: it's
+  the same text the thread's own card shows.
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
