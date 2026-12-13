@@ -1286,6 +1286,8 @@ final class AppModel {
                 self?.watchdogTick()
             }
         }
+        // The widgets and the Lock Screen activity follow the queue from here on.
+        QueueGlancing.shared.follow(self)
     }
 
     var isPaired: Bool { backend != nil && authProblem == nil }

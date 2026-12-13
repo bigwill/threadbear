@@ -53,6 +53,14 @@ struct ThreadbearApp: App {
                 // it wants, and passing it on would show a "not a pairing link" error.
                 .onOpenURL { url in
                     if url.host() == "open" { return }
+                    // threadbear://thread/<id> (a widget or the Lock Screen activity, and
+                    // the link the Mac app takes): shows that thread. It only moves to
+                    // it, so any app may send one.
+                    if url.host() == "thread" {
+                        let id = url.path().split(separator: "/").first.map(String.init)
+                        if model.isPaired, let id, !id.isEmpty { model.openThreadId = id }
+                        return
+                    }
                     // threadbear://new?text= (Earshot's Ask Claude): the new thread
                     // sheet with the words in it. It only fills the box; nothing
                     // starts until Mike taps Start, so any app may send one.

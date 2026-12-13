@@ -11,6 +11,8 @@
 		BB0000000000000000000303 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000000402 /* Sentry */; };
 		BB0000000000000000000304 /* whisper in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000000403 /* whisper */; };
 		BB0000000000000000000302 /* NotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000103 /* NotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BB0000000000000000000305 /* ThreadbearWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000104 /* ThreadbearWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BB0000000000000000000306 /* ThreadbearKit in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000000404 /* ThreadbearKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -20,6 +22,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BB0000000000000000000702;
 			remoteInfo = NotificationService;
+		};
+		BB0000000000000000000D02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BB0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB0000000000000000000703;
+			remoteInfo = ThreadbearWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -31,6 +40,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				BB0000000000000000000302 /* NotificationService.appex in Embed Foundation Extensions */,
+				BB0000000000000000000305 /* ThreadbearWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -43,6 +53,8 @@
 		BB0000000000000000000114 /* Threadbear.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Threadbear.entitlements; sourceTree = "<group>"; };
 		BB0000000000000000000103 /* NotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB0000000000000000000115 /* NotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
+		BB0000000000000000000104 /* ThreadbearWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ThreadbearWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000116 /* ThreadbearWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ThreadbearWidgets.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,6 +71,13 @@
 				Info.plist,
 			);
 			target = BB0000000000000000000702 /* NotificationService */;
+		};
+		BB0000000000000000000606 /* Exceptions for "ThreadbearWidgets" folder in "ThreadbearWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BB0000000000000000000703 /* ThreadbearWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -77,6 +96,19 @@
 				BB0000000000000000000604 /* Exceptions for "NotificationService" folder in "NotificationService" target */,
 			);
 			path = NotificationService;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000605 /* ThreadbearWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000000606 /* Exceptions for "ThreadbearWidgets" folder in "ThreadbearWidgets" target */,
+			);
+			path = ThreadbearWidgets;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000607 /* Glance */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Glance;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -99,6 +131,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB0000000000000000000809 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000000306 /* ThreadbearKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -107,6 +147,8 @@
 			children = (
 				BB0000000000000000000601 /* Threadbear */,
 				BB0000000000000000000603 /* NotificationService */,
+				BB0000000000000000000605 /* ThreadbearWidgets */,
+				BB0000000000000000000607 /* Glance */,
 				BB0000000000000000000504 /* Config */,
 				BB0000000000000000000102 /* ThreadbearKit */,
 				BB0000000000000000000502 /* Products */,
@@ -118,6 +160,7 @@
 			children = (
 				BB0000000000000000000101 /* Threadbear.app */,
 				BB0000000000000000000103 /* NotificationService.appex */,
+				BB0000000000000000000104 /* ThreadbearWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -127,6 +170,7 @@
 			children = (
 				BB0000000000000000000114 /* Threadbear.entitlements */,
 				BB0000000000000000000115 /* NotificationService.entitlements */,
+				BB0000000000000000000116 /* ThreadbearWidgets.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -147,9 +191,11 @@
 			);
 			dependencies = (
 				BB0000000000000000000E01 /* PBXTargetDependency */,
+				BB0000000000000000000E02 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BB0000000000000000000601 /* Threadbear */,
+				BB0000000000000000000607 /* Glance */,
 			);
 			name = Threadbear;
 			packageProductDependencies = (
@@ -181,6 +227,30 @@
 			productReference = BB0000000000000000000103 /* NotificationService.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		BB0000000000000000000703 /* ThreadbearWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0000000000000000000A04 /* Build configuration list for PBXNativeTarget "ThreadbearWidgets" */;
+			buildPhases = (
+				BB0000000000000000000808 /* Sources */,
+				BB0000000000000000000809 /* Frameworks */,
+				BB000000000000000000080A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BB0000000000000000000605 /* ThreadbearWidgets */,
+				BB0000000000000000000607 /* Glance */,
+			);
+			name = ThreadbearWidgets;
+			packageProductDependencies = (
+				BB0000000000000000000404 /* ThreadbearKit */,
+			);
+			productName = ThreadbearWidgets;
+			productReference = BB0000000000000000000104 /* ThreadbearWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -195,6 +265,9 @@
 						CreatedOnToolsVersion = 27.1;
 					};
 					BB0000000000000000000702 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					BB0000000000000000000703 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 				};
@@ -220,6 +293,7 @@
 			targets = (
 				BB0000000000000000000701 /* Threadbear */,
 				BB0000000000000000000702 /* NotificationService */,
+				BB0000000000000000000703 /* ThreadbearWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -233,6 +307,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BB0000000000000000000807 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB000000000000000000080A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -256,6 +337,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB0000000000000000000808 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -263,6 +351,11 @@
 			isa = PBXTargetDependency;
 			target = BB0000000000000000000702 /* NotificationService */;
 			targetProxy = BB0000000000000000000D01 /* PBXContainerItemProxy */;
+		};
+		BB0000000000000000000E02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB0000000000000000000703 /* ThreadbearWidgets */;
+			targetProxy = BB0000000000000000000D02 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -433,6 +526,48 @@
 			};
 			name = Release;
 		};
+		BB0000000000000000000C05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ThreadbearWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4DTAZSZL6B;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThreadbearWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Threadbear;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mikecann.threadbear.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BB0000000000000000000C06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ThreadbearWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4DTAZSZL6B;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ThreadbearWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Threadbear;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mikecann.threadbear.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -459,6 +594,15 @@
 			buildConfigurations = (
 				BB0000000000000000000C03 /* Debug */,
 				BB0000000000000000000C04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB0000000000000000000A04 /* Build configuration list for PBXNativeTarget "ThreadbearWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000000000000000000C05 /* Debug */,
+				BB0000000000000000000C06 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -492,6 +636,10 @@
 		BB0000000000000000000403 /* whisper */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = whisper;
+		};
+		BB0000000000000000000404 /* ThreadbearKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ThreadbearKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

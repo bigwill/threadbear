@@ -145,7 +145,7 @@ Done and tested:
   marked thread, the runner clearing it on a new turn or an approval asked
   or answered, and `RowLook.for_laptop` in `desktop/core`.
 - iOS kit: `AskSize`, `DecisionQueue`, the wire fields and the fake
-  backend's case. `swift test` in `ios/ThreadbearKit` passes (477 tests).
+  backend's case. `swift test` in `ios/ThreadbearKit` passes (491 tests).
 - The iPhone app builds, and draws step 2 on an ordinary iPhone:
   `ForLaptopBar` under `AsksCard` and `PendingCard` (the ask's size in
   words, For laptop, then "For your laptop" and Bring back), the row's
@@ -187,6 +187,21 @@ Done and tested:
   the keyboard. Not tried: dictation, Always, an ask's links, and whether
   a typed note arrives with the answer (the sample backend doesn't show
   it).
+- Step 5, as far as the phone itself: the `ThreadbearWidgets` target, with
+  the Home Screen widget (small, medium, and the three Lock Screen sizes)
+  and the Lock Screen activity in every presentation (Lock Screen, Dynamic
+  Island compact, minimal and expanded). All draw `QueueGlance`
+  (`QueueGlanceTests`): a quick ask with up to three answers gets them as
+  buttons, anything else says "Open Threadbear to answer", laptop work and
+  working threads are counts. A button runs `QueueAnswerIntent` in the app
+  (`QueueGlancing.swift`), which answers only if the thread is still on
+  that ask, and only on an unlocked phone (an answer can let an agent run
+  a command; the agent's call). The activity starts when something is
+  waiting and ends when nothing is waiting or working (the agent's call).
+  Tried in the simulator on 13 Dec 2026 on sample data: the activity on
+  the Lock Screen and in the island, Allow tapped there, both widgets
+  placed on the Home Screen, Allow tapped on the medium one; each moved
+  the queue on. A tap elsewhere opens the thread (`threadbear://thread/<id>`).
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
@@ -211,6 +226,16 @@ Not started:
 - A relayed `threads.update` with `forLaptop` (the desktop changing another
   runner's thread) is refused as unsupported: nothing on the desktop sets
   the mark yet, it only draws it.
-- Steps 5 and 6.
+- Step 5's pushes. The widgets and the activity only change while the
+  app is running, so a locked phone in a pocket goes stale. Updating them
+  with the app closed means a Live Activity push from the backend, which
+  can't be sealed to the phone's key the way notifications are (no
+  extension opens it): whatever it carries crosses Apple, and Mike's relay
+  for backends without an Apple key, in the clear. Will's to decide what
+  it may carry (counts only, or titles and commands too) before any of it
+  is built: `convex/push.ts`, the relay, a token from the phone.
+- The widget extension signs with Mike's team and app group, like the
+  rest of the app (docs/forking.md's iPhone row).
+- Step 6.
 - The branch is 8 commits behind upstream's main; bring that in through
   docs/bringing-in-updates.md, not a plain merge.

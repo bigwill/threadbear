@@ -12,6 +12,21 @@ directly, so it works with the Mac asleep: whatever you send waits in
 - `ThreadbearKit/`: the rows, the inbox order (same rules as the Mac
   sidebar), the Convex transport, a `FakeBackend` with sample data. `swift
   test` runs on the Mac, and `./check.sh` runs it whenever `ios/` changed.
+- `ThreadbearWidgets/` is the widget extension: the Home Screen and Lock
+  Screen widget (`QueueWidget.swift`) and the Lock Screen activity with its
+  Dynamic Island (`QueueLiveActivity.swift`). Both draw a `QueueGlance`
+  (`ThreadbearKit`, `QueueGlanceTests`): how much is waiting, the ask in
+  front with up to three answers when a tap can answer it, and what's for
+  the laptop and working as counts. The app keeps them current
+  (`Threadbear/QueueGlancing.swift`): it leaves the glance in the app
+  group's defaults for the widgets and starts the activity when something
+  is waiting, updates it, and ends it when nothing is waiting or working.
+  `Glance/` holds what both targets compile: the store, the activity's
+  type and `QueueAnswerIntent`, the answer buttons' intent, which the
+  system runs in the app and only on an unlocked phone. Nothing reaches
+  them while the app isn't running: they show what it last saw. To see
+  them in the simulator, launch with `-ThreadbearFake`, go Home, and lock
+  it; the widget is "Waiting on you" in the gallery.
 - Every mic tap goes through `Threadbear/MicTap.swift`, which waits for the
   mic's format to settle (a tap too early crashed dictation);
   `MicTapTests` fails on an `installTap` anywhere else.
