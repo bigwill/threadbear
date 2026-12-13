@@ -2815,6 +2815,26 @@ it. A thread you've archived or hibernated sends none, even one held back
 while you were at the Mac; a hibernated one that still needs you when it
 wakes sends one then.
 
+On the iPhone, a thread that's asking you something has **For laptop** under
+its card, beside a few words on how big the ask is ("A quick one", "Needs a
+bit more", "Best on your laptop"). Tap it to put the thread off until you're
+at a computer: it stops counting towards what needs you on the phone, sends
+the phone no more notifications, and its row shows a laptop where its dot
+would be, on the phone and in the Mac's sidebar. It comes back by itself
+when the agent asks something new or the ask is answered anywhere, or tap
+**Bring back**. The same is in a row's menu in the inbox.
+
+The iPhone app has a widget, Waiting on you, for the Home Screen and the
+Lock Screen: how many threads are waiting on you, how many you've put off
+to the laptop and how many are working. The medium size also shows the ask
+in front, and when a tap can answer it (a permission, or one question with
+up to three choices) its answers are buttons. While something is waiting,
+the same thing shows on the Lock Screen and in the Dynamic Island as a Live
+Activity, which goes away once nothing is waiting or working. An answer
+button only works on an unlocked phone, and does nothing if the thread has
+moved on since it was drawn. A tap anywhere else opens the thread. Both show
+what the app last saw: they don't change while the app is closed.
+
 Your threads also have a website, on your own Convex deployment. To sign a
 browser in, click **Sign in with Threadbear** on the website (which opens an
 approval modal in Threadbear on your Mac), use Settings > Phone & browser >

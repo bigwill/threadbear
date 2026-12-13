@@ -241,6 +241,9 @@ Not started:
   is built: `convex/push.ts`, the relay, a token from the phone.
 - The widget extension signs with Mike's team and app group, like the
   rest of the app (docs/forking.md's iPhone row).
-- Step 6.
+- Step 6, apart from the guide's two paragraphs on For laptop and the
+  widgets (docs/guide.md, "Your phone and a browser"): the Duo's two
+  screens aren't in the guide while only a launch flag shows them; no
+  stories; the changelog is Mike's release thread's, not a fork's.
 - The branch is 8 commits behind upstream's main; bring that in through
   docs/bringing-in-updates.md, not a plain merge.
