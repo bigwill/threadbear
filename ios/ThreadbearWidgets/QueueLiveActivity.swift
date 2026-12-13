@@ -9,13 +9,14 @@ import WidgetKit
 struct QueueLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: QueueActivityAttributes.self) { context in
-            LockScreenQueue(glance: context.state)
+            let glance = Self.drawn(context.state)
+            LockScreenQueue(glance: glance)
                 .padding(14)
                 .activityBackgroundTint(Color.black.opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
-                .widgetURL(context.state.front?.link)
+                .widgetURL(glance.front?.link)
         } dynamicIsland: { context in
-            let glance = context.state
+            let glance = Self.drawn(context.state)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Label("\(glance.waiting)", systemImage: glance.waiting == 0 ? "checkmark.circle" : "tray.full")
@@ -57,6 +58,14 @@ struct QueueLiveActivity: Widget {
             .widgetURL(glance.front?.link)
             .keylineTint(glance.waiting == 0 ? .gray : .blue)
         }
+    }
+}
+
+extension QueueLiveActivity {
+    /// A state pushed by the backend has counts and no words. The ask the
+    /// app last drew is put back while the push says it's still open.
+    static func drawn(_ state: QueueGlance) -> QueueGlance {
+        state.filled(from: GlanceStore.load())
     }
 }
 

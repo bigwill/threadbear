@@ -26,6 +26,8 @@ import { badRunnerStats, cutBytes, docBytes, fitUsage, holdReviewNumbers, holdTh
 import { dropWake, seedWakes, syncWake } from './wakes';
 import { badMemoryFile, batchBytes, bumpOfferCount, MAX_BATCH_BYTES, MAX_MEMORY_BATCH, MAX_OFFERS_PER_RUNNER, memoryAfter, offerCount, OFFER_PAGE, putMemoryFiles } from './memorySync';
 import { pushFailing, pushOff } from './pushHealth';
+import { glanceMoved } from './glance';
+import { glanceSoon } from './glancePush';
 import { archiveSoon } from './boxHooks';
 import { UPLOAD_CLAIM_MS, newClaim } from './uploads';
 import { issueToken as makeToken, issuePairingCode as makePairingCode, listTokens as allTokens, revokeToken as revokeOne, tokenInfo, tokenKind, MAX_DAYS } from './tokens';
@@ -1228,6 +1230,8 @@ export const upsertThreads = mutation({
     const closed: string[] = [];
     const now = Date.now();
     const skipped: string[] = [];
+    // Whether any write changed what the iPhone's Lock Screen activity counts (glance.ts).
+    let glanceTouched = false;
     const callerBox = caller.box ? await ctx.db.get('boxes', caller.box.id as Id<'boxes'>) : undefined;
     const boxesByRunner = new Map<string, Doc<'boxes'> | null>();
     const boxFor = async (runnerId: string) => {
@@ -1376,6 +1380,7 @@ export const upsertThreads = mutation({
       // A held push stays held only while the thread still needs Mike.
       const held = t.needsYou && before?.pushHeldAt && !wantsPush ? { pushHeldAt: before.pushHeldAt } : {};
       const row = { ...t, ...stored, updatedMs: now };
+      if (glanceMoved(existing, row, now)) glanceTouched = true;
       // What it was, read before the write replaces the row.
       const was = existing ? { view: existing.view, runnerId: existing.runnerId } : undefined;
       // Charged to the runner's allowance before the write, so the row's
@@ -1401,6 +1406,7 @@ export const upsertThreads = mutation({
       if (doPush) await ctx.scheduler.runAfter(0, internal.push.notify, { threadId: t.threadId });
       if (doClear) await ctx.scheduler.runAfter(0, internal.push.clear, { threadId: t.threadId });
     }
+    if (glanceTouched) await glanceSoon(ctx, now);
     return { skipped, ...(closed.length ? { closed } : {}) };
   },
 });

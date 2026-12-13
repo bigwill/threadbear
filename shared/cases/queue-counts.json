@@ -1,0 +1,746 @@
+{
+  "about": "How many threads are waiting on Alex, put off or sized for the laptop, and working, and which asks are still open, as the iPhone's widgets and Lock Screen activity count them. The phone counts its own inbox (ios/ThreadbearKit/Sources/ThreadbearKit/QueueGlance.swift counts, over DecisionQueue; QueueGlanceTests.swift) and the backend counts the same rows for the push that keeps the activity current while the app is closed (convex/glance.ts; runner/test/unit/glance.test.ts). They must agree, or the Lock Screen's numbers jump when the app opens. now is when it's read; still is in any order.",
+  "platforms": [
+    "ios",
+    "runner"
+  ],
+  "now": "2026-12-13T10:30:00.000Z",
+  "cases": [
+    {
+      "name": "a tool's permission waits on him",
+      "input": {
+        "threads": [
+          {
+            "threadId": "a",
+            "runnerId": "mac1",
+            "title": "T a",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap1",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "a|ap1"
+        ]
+      }
+    },
+    {
+      "name": "a plan to approve is for the laptop",
+      "input": {
+        "threads": [
+          {
+            "threadId": "a",
+            "runnerId": "mac1",
+            "title": "T a",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap1",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ],
+              "planSeq": 12
+            },
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 1,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "one put off to the laptop is only counted there",
+      "input": {
+        "threads": [
+          {
+            "threadId": "a",
+            "runnerId": "mac1",
+            "title": "T a",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap1",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "forLaptopAt": "2026-12-13T09:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 1,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "a card of asks, by its sequence",
+      "input": {
+        "threads": [
+          {
+            "threadId": "c",
+            "runnerId": "mac1",
+            "title": "T c",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "asks": [
+              {
+                "action": "Ship it?",
+                "options": [
+                  "Ship it",
+                  "Not yet"
+                ]
+              }
+            ],
+            "asksSeq": 7,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "c|asks:7"
+        ]
+      }
+    },
+    {
+      "name": "an ask the agent called deep is for the laptop",
+      "input": {
+        "threads": [
+          {
+            "threadId": "c",
+            "runnerId": "mac1",
+            "title": "T c",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "asks": [
+              {
+                "action": "Review the plan",
+                "options": [
+                  "Ok"
+                ],
+                "size": "deep"
+              }
+            ],
+            "asksSeq": 3,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 1,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "a ticked deep ask no longer counts, the open quick one does",
+      "input": {
+        "threads": [
+          {
+            "threadId": "c",
+            "runnerId": "mac1",
+            "title": "T c",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "asks": [
+              {
+                "action": "Review",
+                "options": [
+                  "Ok"
+                ],
+                "size": "deep",
+                "ticked": true
+              },
+              {
+                "action": "Go?",
+                "options": [
+                  "Yes",
+                  "No"
+                ]
+              }
+            ],
+            "asksSeq": 4,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "c|asks:4"
+        ]
+      }
+    },
+    {
+      "name": "every ask ticked: nothing waits",
+      "input": {
+        "threads": [
+          {
+            "threadId": "c",
+            "runnerId": "mac1",
+            "title": "T c",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "asks": [
+              {
+                "action": "Go?",
+                "options": [
+                  "Yes"
+                ],
+                "ticked": true
+              }
+            ],
+            "asksSeq": 4,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 0,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "it wants his words: waiting, with no ask to name",
+      "input": {
+        "threads": [
+          {
+            "threadId": "w",
+            "runnerId": "mac1",
+            "title": "T w",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "w|"
+        ]
+      }
+    },
+    {
+      "name": "a running thread is working",
+      "input": {
+        "threads": [
+          {
+            "threadId": "r",
+            "runnerId": "mac1",
+            "title": "T r",
+            "cwd": "~/code",
+            "status": "running",
+            "needsYou": false,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 0,
+        "working": 1,
+        "still": []
+      }
+    },
+    {
+      "name": "an idle thread with a job running is working",
+      "input": {
+        "threads": [
+          {
+            "threadId": "r",
+            "runnerId": "mac1",
+            "title": "T r",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": false,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "working": "Running npm test",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 0,
+        "working": 1,
+        "still": []
+      }
+    },
+    {
+      "name": "needing him while still running is working, not waiting",
+      "input": {
+        "threads": [
+          {
+            "threadId": "r",
+            "runnerId": "mac1",
+            "title": "T r",
+            "cwd": "~/code",
+            "status": "running",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 0,
+        "working": 1,
+        "still": []
+      }
+    },
+    {
+      "name": "a design review waiting is for the laptop",
+      "input": {
+        "threads": [
+          {
+            "threadId": "d",
+            "runnerId": "mac1",
+            "title": "T d",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": false,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingReviews": 1,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 1,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "a card this build doesn't know is for the laptop",
+      "input": {
+        "threads": [
+          {
+            "threadId": "o",
+            "runnerId": "mac1",
+            "title": "T o",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "x1",
+              "kind": "hologram"
+            },
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 1,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "questions wait on him",
+      "input": {
+        "threads": [
+          {
+            "threadId": "q",
+            "runnerId": "mac1",
+            "title": "T q",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "q1",
+              "kind": "question",
+              "questions": [
+                {
+                  "question": "Where?",
+                  "options": [
+                    {
+                      "label": "A"
+                    },
+                    {
+                      "label": "B"
+                    }
+                  ],
+                  "multiSelect": false,
+                  "header": "Where"
+                }
+              ]
+            },
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "q|q1"
+        ]
+      }
+    },
+    {
+      "name": "archived, hibernating until a restart or until later: none count",
+      "input": {
+        "threads": [
+          {
+            "threadId": "x",
+            "runnerId": "mac1",
+            "title": "T x",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap1",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "archivedAt": "2026-12-13T09:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "y",
+            "runnerId": "mac1",
+            "title": "T y",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap2",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "snoozedUntilRestart": true,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "z",
+            "runnerId": "mac1",
+            "title": "T z",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap3",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "snoozedUntil": "2026-12-13T12:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 0,
+        "forLaptop": 0,
+        "working": 0,
+        "still": []
+      }
+    },
+    {
+      "name": "a hibernation that has passed counts again",
+      "input": {
+        "threads": [
+          {
+            "threadId": "z",
+            "runnerId": "mac1",
+            "title": "T z",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap3",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "snoozedUntil": "2026-12-13T09:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 1,
+        "forLaptop": 0,
+        "working": 0,
+        "still": [
+          "z|ap3"
+        ]
+      }
+    },
+    {
+      "name": "a mix",
+      "input": {
+        "threads": [
+          {
+            "threadId": "a",
+            "runnerId": "mac1",
+            "title": "T a",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap1",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "c",
+            "runnerId": "mac1",
+            "title": "T c",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "needs": "you",
+            "asks": [
+              {
+                "action": "Ship it?",
+                "options": [
+                  "Ship it",
+                  "Not yet"
+                ]
+              }
+            ],
+            "asksSeq": 7,
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "l",
+            "runnerId": "mac1",
+            "title": "T l",
+            "cwd": "~/code",
+            "status": "waiting",
+            "needsYou": true,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "pendingApproval": {
+              "approvalId": "ap9",
+              "name": "Bash",
+              "title": "Run a command",
+              "options": [
+                "allow",
+                "deny"
+              ]
+            },
+            "forLaptopAt": "2026-12-13T09:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "r",
+            "runnerId": "mac1",
+            "title": "T r",
+            "cwd": "~/code",
+            "status": "running",
+            "needsYou": false,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          },
+          {
+            "threadId": "i",
+            "runnerId": "mac1",
+            "title": "T i",
+            "cwd": "~/code",
+            "status": "idle",
+            "needsYou": false,
+            "unread": false,
+            "preview": "",
+            "lastActivityAt": "2026-12-13T10:00:00.000Z",
+            "accountId": "main",
+            "provider": "claude",
+            "createdAt": "2026-12-13T08:00:00.000Z"
+          }
+        ]
+      },
+      "expect": {
+        "waiting": 2,
+        "forLaptop": 1,
+        "working": 1,
+        "still": [
+          "a|ap1",
+          "c|asks:7"
+        ]
+      }
+    }
+  ]
+}

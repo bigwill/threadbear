@@ -40,7 +40,7 @@ type Sent = { status: number; reason?: string };
 
 // One push to Apple. An alert at priority 10; a background push (the
 // silent "clear" below) must say so and go at priority 5, or Apple refuses it.
-async function post(cfg: ApnsConfig, environment: 'sandbox' | 'production', deviceToken: string, payload: string, kind: 'alert' | 'background'): Promise<Sent> {
+async function post(cfg: ApnsConfig, environment: 'sandbox' | 'production', deviceToken: string, payload: string, kind: 'alert' | 'background' | 'liveactivity', urgent = kind === 'alert'): Promise<Sent> {
   const host = environment === 'production' ? 'https://api.push.apple.com' : 'https://api.sandbox.push.apple.com';
   const session = http2.connect(host);
   session.on('error', () => {});
@@ -50,9 +50,10 @@ async function post(cfg: ApnsConfig, environment: 'sandbox' | 'production', devi
         ':method': 'POST',
         ':path': `/3/device/${deviceToken}`,
         authorization: `bearer ${providerToken(cfg)}`,
-        'apns-topic': cfg.topic,
+        // A Live Activity's pushes go to the app's own topic for them.
+        'apns-topic': kind === 'liveactivity' ? `${cfg.topic}.push-type.liveactivity` : cfg.topic,
         'apns-push-type': kind,
-        'apns-priority': kind === 'alert' ? '10' : '5',
+        'apns-priority': urgent ? '10' : '5',
         'content-type': 'application/json',
       });
       let status = 0;
@@ -113,5 +114,18 @@ export const clear = internalAction({
     const cfg = apnsConfig();
     if (!cfg) return { status: 0, reason: 'relay not configured' };
     return await post(cfg, a.environment, a.deviceToken, JSON.stringify({ aps: { 'content-available': 1 }, clear: a.threadId }), 'background');
+  },
+});
+
+// The iPhone's Lock Screen activity, sent its counts (http.ts /activity,
+// which checks them and writes the payload: numbers and ids, never words).
+// To the activity's own push token, not the phone's.
+export const activity = internalAction({
+  args: { activityToken: v.string(), environment: vEnvironment, payload: v.string(), urgent: v.boolean() },
+  returns: vSent,
+  handler: async (_ctx, a): Promise<Sent> => {
+    const cfg = apnsConfig();
+    if (!cfg) return { status: 0, reason: 'relay not configured' };
+    return await post(cfg, a.environment, a.activityToken, a.payload, 'liveactivity', a.urgent);
   },
 });

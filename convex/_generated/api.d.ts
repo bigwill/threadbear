@@ -30,6 +30,8 @@ import type * as commandMachine from "../commandMachine.js";
 import type * as commandStates from "../commandStates.js";
 import type * as crons from "../crons.js";
 import type * as devices from "../devices.js";
+import type * as glance from "../glance.js";
+import type * as glancePush from "../glancePush.js";
 import type * as http from "../http.js";
 import type * as httpJson from "../httpJson.js";
 import type * as lib from "../lib.js";
@@ -99,6 +101,8 @@ declare const fullApi: ApiFromModules<{
   commandStates: typeof commandStates;
   crons: typeof crons;
   devices: typeof devices;
+  glance: typeof glance;
+  glancePush: typeof glancePush;
   http: typeof http;
   httpJson: typeof httpJson;
   lib: typeof lib;

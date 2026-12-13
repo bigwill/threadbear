@@ -1607,6 +1607,10 @@ export const appSchema = defineSchema({
     platform: v.optional(v.union(v.literal('android'), v.literal('webpush'))),
     // For "webpush": the subscription's p256dh and auth, base64url (RFC 8291).
     webPush: v.optional(v.object({ p256dh: v.string(), auth: v.string() })),
+    // An iPhone with the queue's Live Activity showing: that activity's own
+    // push token, in hex, and when it was registered (phone:registerActivity,
+    // glancePush.ts). Unset when the activity ends.
+    activity: v.optional(v.object({ token: v.string(), at: v.number() })),
     // The thread this phone has open on screen (phone:setViewing), stamped
     // each half minute while it stays open: no push for that thread goes to
     // this phone while it's fresh (pushTargets.ts viewingThread).
@@ -1664,6 +1668,14 @@ export const appSchema = defineSchema({
   // UnifiedPush notifications (API 93): one row, made the first time a
   // phone asks for it (phone:webPushKey) or a web push goes out. The
   // private part (d) never leaves the deployment; the phone gets x and y.
+  // One row while any phone has the queue's Live Activity registered
+  // (glancePush.ts): when the next push is booked for, when the last went,
+  // and the counts it carried, so the same counts are never sent twice.
+  glanceWatch: defineTable({
+    dueAt: v.optional(v.number()),
+    sentAt: v.optional(v.number()),
+    last: v.optional(v.object({ waiting: v.number(), forLaptop: v.number(), working: v.number(), still: v.array(v.string()) })),
+  }),
   webPushVapid: defineTable({
     x: v.string(),
     y: v.string(),

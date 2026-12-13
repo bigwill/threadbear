@@ -102,4 +102,68 @@ import Testing
         #expect(QueueGlance.stillAsking(asked, askId: "asks:3"))
         #expect(!QueueGlance.stillAsking(asked, askId: "asks:2"))
     }
+
+    // MARK: The backend's push
+
+    @Test func aPushHasOnlyCountsAndWhichAsksAreStillOpen() throws {
+        let pushed = try JSONDecoder().decode(QueueGlance.self, from: Data(#"{"waiting":2,"forLaptop":1,"working":0,"still":["a|ap","c|asks:7"]}"#.utf8))
+        #expect(pushed.waiting == 2)
+        #expect(pushed.forLaptop == 1)
+        #expect(pushed.front == nil)
+        #expect(pushed.next.isEmpty)
+        #expect(pushed.headline == "2 waiting on you")
+        // Numbers a newer backend sends as something else don't lose the rest.
+        #expect(try JSONDecoder().decode(QueueGlance.self, from: Data(#"{"waiting":"lots","working":3}"#.utf8)).working == 3)
+    }
+
+    @Test func theAskLastDrawnStaysWhileThePushSaysItsStillOpen() throws {
+        let drawn = glance([thread("a", pending: push)])
+        let front = try #require(drawn.front)
+        let stillThere = QueueGlance(waiting: 3, working: 1, still: ["z|other", front.key]).filled(from: drawn)
+        #expect(stillThere.front == front)
+        #expect(stillThere.waiting == 3, "the counts are the push's")
+        let answered = QueueGlance(waiting: 1, still: ["z|other"]).filled(from: drawn)
+        #expect(answered.front == nil)
+        // The app's own glance is never changed by an older one.
+        #expect(QueueGlance(waiting: 1).filled(from: drawn).front == nil)
+        #expect(drawn.filled(from: QueueGlance()).front == front)
+    }
+
+    /// The phone and the backend count the same rows the same way
+    /// (convex/glance.ts), or the numbers jump when the app opens.
+    @Test func theSharedCases() throws {
+        struct Cases: Decodable {
+            struct Case: Decodable {
+                struct Input: Decodable { var threads: [PhoneThread] }
+                struct Expect: Decodable { var waiting: Int; var forLaptop: Int; var working: Int; var still: [String] }
+                var name: String
+                var input: Input
+                var expect: Expect
+            }
+            var now: String
+            var cases: [Case]
+        }
+        // ios/ThreadbearKit/Tests/ThreadbearKitTests/ -> the repo.
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let file = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: repo.appendingPathComponent("shared/cases/queue-counts.json")))
+        let now = try #require(ISO8601DateFormatter.withFractions.date(from: file.now))
+        #expect(file.cases.count >= 15)
+        for c in file.cases {
+            let queue = DecisionQueue.build(c.input.threads, now: now)
+            let g = QueueGlance.of(queue, title: { $0.title }, place: { _ in "" })
+            #expect(g.waiting == c.expect.waiting, "\(c.name): waiting")
+            #expect(g.forLaptop == c.expect.forLaptop, "\(c.name): for laptop")
+            #expect(g.working == c.expect.working, "\(c.name): working")
+            #expect(Set(QueueGlance.still(queue)) == Set(c.expect.still), "\(c.name): still")
+        }
+    }
+}
+
+private extension ISO8601DateFormatter {
+    static var withFractions: ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }
 }

@@ -68,6 +68,9 @@ dashboard panel.
   Mike (seen on the Mac, answered, archived), `upsertThreads` schedules
   `push:clear`: a silent push that takes its notification down on the
   phones (see the payload below; through the relay's `/clear`).
+  A write that changes the queue's counts books `push:glance` for the
+  iPhones showing the queue as a Live Activity ("The queue on the Lock
+  Screen", below; `convex/glance.ts`, `convex/glancePush.ts`).
 - `convex/tokens.ts`: the token helpers, and `issue`, `revoke`, `list` to
   run from a terminal with `npx convex run tokens:issue
   '{"name":"iphone","days":90}'` (add `--prod` for the Sydney prod
@@ -412,6 +415,9 @@ phone names must be one that has heartbeated (or `"any"`), else
   true }`, `{ unarchive: true }`, `{ markSeen: true }`, `{ title }`,
   `{ star }`, or (API 107) `{ accountId?, poolId?, provider?, model?,
   effort? }`.
+- `phone:registerActivity({ token, apnsToken, activityToken })` (no API
+  number): the push token of the queue's Live Activity on this iPhone, or
+  `null` once it has ended ("The queue on the Lock Screen", below).
 - `phone:setViewing({ token, apnsToken, threadId, open })` (no API number):
   the thread this phone has on screen with the app in front. The phone sends
   `open: true` when the thread opens and every 30 seconds while it stays
@@ -480,6 +486,51 @@ phone names must be one that has heartbeated (or `"any"`), else
   thread is opened and whenever the inbox says a thread no longer needs
   him (`ios/Threadbear/DeliveredNotifications.swift`), as iOS may hold a
   background push back.
+
+### The queue on the Lock Screen (13 Dec 2026)
+
+The iPhone app shows what's waiting as a Live Activity on the Lock Screen
+and in the Dynamic Island (docs/iphone-duo-design/README.md). The app keeps
+it current while it runs; this keeps it current while the app is closed.
+
+- `phone:registerActivity({ token, apnsToken, activityToken })` (no API
+  number: a phone ignores a backend without it): the activity's own push
+  token in hex, on this token's own device row, or `null` when the activity
+  has ended. Only an iPhone's row takes one. While any phone has one, a
+  `glanceWatch` row exists.
+- A thread write that changes where a thread is counted or which ask it's
+  on (`convex/glance.ts` `glanceMoved`) books `push:glance`, 4 s on so a
+  burst sends once, and never within 60 s of the last
+  (`convex/glancePush.ts`). With no activity registered it reads one empty
+  table and books nothing.
+- `push:glance` counts the inbox's rows (`glanceOf`), sends nothing if the
+  counts are as last sent, and else sends each registered activity
+
+      { aps: { timestamp, event: "update", "content-state":
+          { waiting, forLaptop, working, still: ["<threadId>|<askId>"] } } }
+
+  as `apns-push-type: liveactivity` to topic `<APNS_TOPIC>.push-type.liveactivity`,
+  at priority 10 only when more is waiting than last time, else 5. With
+  nothing waiting and nothing working the event is `end`, with a
+  `dismissal-date` of now, and the phones' tokens are forgotten; so is one
+  Apple says is gone. Straight to Apple with this deployment's key, else
+  through the relay's `/activity` (docs/push-relay.md); a relay from before
+  it answers 404 and nothing is sent.
+- **Counts and ids only, never a title or a command.** A Live Activity push
+  can't be sealed to the phone's key the way a notification through the
+  relay is (no extension opens it), so whatever it carries crosses Apple,
+  and the relay, in the clear (Will's choice, 13 Dec). `still` names the
+  open asks, at most 20, each a thread id and its card's id or
+  `asks:<asksSeq>`, and only when both are shaped like ids (`STILL_KEY`), so
+  a runner can't put words where an id goes. The phone uses it to keep the
+  ask it last drew on screen while that ask is still open
+  (`QueueGlance.filled`), and to blank it when it isn't.
+- The counting is written twice, here and on the phone
+  (`ios/ThreadbearKit`: `DecisionQueue`, `AskSize`, `QueueGlance`), and both
+  run `shared/cases/queue-counts.json`.
+- Not sent: a push that starts an activity. One starts when the app is in
+  front with something waiting; until then a new ask is the usual
+  notification.
 
 Changes from the proposal: `answers` values are strings, not arrays (a
 multi-select question's choices go in one string, comma-joined, which is

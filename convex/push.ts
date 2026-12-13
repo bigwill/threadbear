@@ -13,6 +13,7 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction, type ActionCtx } from './_generated/server';
 import { failureText } from './pushHealth';
+import { activityPush, sameGlance, type Glance } from './glance';
 import { pushText } from './pushText';
 import { seal } from './pushSeal';
 import { API_VERSION } from './version';
@@ -214,16 +215,17 @@ function providerToken(cfg: ApnsConfig, nowMs = Date.now()): string {
 
 type SendResult = { token: string; status: number; reason?: string };
 
-function sendOne(session: http2.ClientHttp2Session, cfg: ApnsConfig, jwt: string, token: string, payload: string, kind: 'alert' | 'background' = 'alert'): Promise<SendResult> {
+function sendOne(session: http2.ClientHttp2Session, cfg: ApnsConfig, jwt: string, token: string, payload: string, kind: 'alert' | 'background' | 'liveactivity' = 'alert', urgent = kind === 'alert'): Promise<SendResult> {
   return new Promise((resolve) => {
     const req = session.request({
       ':method': 'POST',
       ':path': `/3/device/${token}`,
       authorization: `bearer ${jwt}`,
-      'apns-topic': cfg.topic,
+      // A Live Activity's pushes go to the app's own topic for them.
+      'apns-topic': kind === 'liveactivity' ? `${cfg.topic}.push-type.liveactivity` : cfg.topic,
       // A background push (clear) must say so, at priority 5, or Apple refuses it.
       'apns-push-type': kind,
-      'apns-priority': kind === 'alert' ? '10' : '5',
+      'apns-priority': urgent ? '10' : '5',
       'content-type': 'application/json',
     });
     let status = 0;
@@ -612,3 +614,106 @@ export const clear = internalAction({
     return { sent, failed };
   },
 });
+
+// The iPhone's Lock Screen activity, kept on the queue's counts while the
+// app is closed (glancePush.ts books this; docs/convex-backend.md, "The
+// queue on the Lock Screen"). Counts and ids only (glance.ts). To each
+// registered activity's own token: straight to Apple with a key of this
+// deployment's, else through the relay's /activity, which a relay from
+// before it answers with a 404: then nothing is sent, and the activity
+// changes only while the app runs, as before. Not counted in pushHealth,
+// which is about notifications reaching him.
+export const glance = internalAction({
+  args: {},
+  returns: v.object({ sent: v.number(), failed: v.number(), skipped: v.optional(v.string()) }),
+  handler: async (ctx): Promise<{ sent: number; failed: number; skipped?: string }> => {
+    const now = Date.now();
+    const s: { glance: Glance; last?: Glance; targets: { apnsToken: string; environment: 'sandbox' | 'production'; activityToken: string }[] } = await ctx.runQuery(internal.glancePush.state, {});
+    if (!s.targets.length) {
+      await ctx.runMutation(internal.glancePush.sent, { over: [] });
+      return { sent: 0, failed: 0, skipped: 'noActivities' };
+    }
+    if (s.last && sameGlance(s.glance, s.last)) {
+      await ctx.runMutation(internal.glancePush.sent, { over: [] });
+      return { sent: 0, failed: 0, skipped: 'same' };
+    }
+    const push = activityPush(s.glance, s.last, now);
+    // Phones whose activity is over: every one this push ends, and any whose token Apple says is gone.
+    const over = new Set<string>();
+    let sent = 0;
+    let failed = 0;
+    const cfg = apnsConfig();
+    const direct = cfg && process.env.PUSH_VIA !== 'relay';
+    try {
+      if (direct && cfg) {
+        const jwt = providerToken(cfg);
+        for (const env of ['sandbox', 'production'] as const) {
+          const mine = s.targets.filter((t) => t.environment === env);
+          if (!mine.length) continue;
+          const session = http2.connect(env === 'production' ? 'https://api.push.apple.com' : 'https://api.sandbox.push.apple.com');
+          session.on('error', (e) => console.error(`[apns] session error: ${e.message}`));
+          try {
+            const results = await Promise.all(mine.map((t) => sendOne(session, cfg, jwt, t.activityToken, push.payload, 'liveactivity', push.urgent)));
+            for (const [i, r] of results.entries()) {
+              if (r.status === 200) sent++;
+              else {
+                failed++;
+                console.warn(`[apns] activity ${failureText(r.status, r.reason)} for …${r.token.slice(-6)}`);
+                if (r.status === 410 || r.reason === 'BadDeviceToken' || r.reason === 'Unregistered' || r.reason === 'ExpiredToken') over.add(mine[i]!.apnsToken);
+              }
+            }
+          } finally {
+            session.close();
+          }
+        }
+      } else if (process.env.PUSH_RELAY !== 'off') {
+        const url = process.env.PUSH_RELAY_URL || RELAY_URL;
+        const until = now + 30_000;
+        const install = await relayInstall(ctx, url, undefined, until);
+        if ('failure' in install) failed += s.targets.length;
+        else {
+          for (const [i, t] of s.targets.entries()) {
+            if (Date.now() >= until) {
+              failed += s.targets.length - i;
+              break;
+            }
+            const res = await relayResponse(`${url}/activity`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${install.installId}.${install.installKey}`, 'X-Threadbear-Version': `api-${API_VERSION}` },
+              body: JSON.stringify({ activityToken: t.activityToken, environment: t.environment, urgent: push.urgent, state: s.glance }),
+            }, fetch, Math.max(1, Math.min(5000, until - Date.now())));
+            // A relay from before /activity: nothing to do, and no use trying the rest.
+            if (res?.status === 404) return await done(ctx, { sent, failed, skipped: 'oldRelay' }, undefined, over);
+            if (!res.valid) {
+              failed++;
+              console.warn(`[relay] activity ${res.body.reason ?? 'Invalid relay response'} for …${t.activityToken.slice(-6)}`);
+              continue;
+            }
+            const r = res.body;
+            if (r.ok) sent++;
+            else {
+              failed++;
+              console.warn(`[relay] activity ${failureText(typeof r.status === 'number' ? r.status : (res?.status ?? 0), r.reason)} for …${t.activityToken.slice(-6)}`);
+              if (r.gone && r.status !== 0) over.add(t.apnsToken);
+            }
+          }
+        }
+      } else {
+        return await done(ctx, { sent: 0, failed: 0, skipped: 'noKeyOrRelay' }, undefined, over);
+      }
+    } catch (e) {
+      // A malformed APNS_KEY_P8 makes signing throw.
+      console.error(`[push] activity send threw: ${(e as Error)?.name ?? 'Error'}`);
+      failed += s.targets.length - sent - failed;
+    }
+    if (push.event === 'end') for (const t of s.targets) over.add(t.apnsToken);
+    // Recorded as sent even if some failed, so a phone that can't be reached
+    // isn't tried again every minute; the next change sends the next.
+    return await done(ctx, { sent, failed }, s.glance, over);
+  },
+});
+
+async function done<T>(ctx: ActionCtx, out: T, sentGlance: Glance | undefined, over: Set<string>): Promise<T> {
+  await ctx.runMutation(internal.glancePush.sent, { ...(sentGlance ? { glance: sentGlance } : {}), over: [...over] });
+  return out;
+}

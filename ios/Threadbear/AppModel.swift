@@ -155,6 +155,32 @@ final class AppModel {
     }
     @ObservationIgnored private var viewingSend: Task<Void, Never>?
 
+    /// The queue's Live Activity has a push token (or has ended, nil): the
+    /// backend keeps its counts current with it while the app is closed
+    /// (phone:registerActivity). Kept, and sent again once this phone has
+    /// registered for notifications or paired anew. Quiet on failure: the
+    /// activity then changes only while the app runs.
+    func activityToken(_ hex: String?) {
+        activityTokenHex = hex
+        sendActivityToken()
+    }
+
+    private func sendActivityToken() {
+        guard let backend, let apnsToken, !isFake else { return }
+        let hex = activityTokenHex
+        // Nothing to take away from a backend that was never given one.
+        guard hex != nil || activityTokenSent else { return }
+        activityTokenSent = hex != nil
+        let before = activitySend
+        activitySend = Task {
+            await before?.value
+            try? await backend.registerActivity(apnsToken: apnsToken, activityToken: hex)
+        }
+    }
+    @ObservationIgnored private var activityTokenHex: String?
+    @ObservationIgnored private var activityTokenSent = false
+    @ObservationIgnored private var activitySend: Task<Void, Never>?
+
     /// Ticks every 15 s so "5m" and "Mac offline" stay right.
     private(set) var now = Date.now
     /// A thread a notification tap asked for, for the inbox to open.
@@ -2528,6 +2554,8 @@ final class AppModel {
             }
             // A backend before API 3 has no setting; it notifies every time.
             try? await backend.setNotifications(apnsToken: hex, notify: self.notifyMode)
+            // The Lock Screen activity's token needs this phone's row to hang on.
+            self.sendActivityToken()
         }
     }
 

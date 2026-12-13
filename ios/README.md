@@ -23,8 +23,14 @@ directly, so it works with the Mac asleep: whatever you send waits in
   is waiting, updates it, and ends it when nothing is waiting or working.
   `Glance/` holds what both targets compile: the store, the activity's
   type and `QueueAnswerIntent`, the answer buttons' intent, which the
-  system runs in the app and only on an unlocked phone. Nothing reaches
-  them while the app isn't running: they show what it last saw. To see
+  system runs in the app and only on an unlocked phone. With the app
+  closed the widgets show what it last saw, and the activity's counts are
+  kept current by the backend's push (`phone:registerActivity` with the
+  activity's token; docs/convex-backend.md, "The queue on the Lock
+  Screen"), which carries numbers and ids only: the view puts back the ask
+  the app last drew while the push says it's still open
+  (`QueueGlance.filled`). `-ThreadbearGlancePush kept|moved` (debug builds)
+  plays such a push five seconds after launch, as the simulator takes none. To see
   them in the simulator, launch with `-ThreadbearFake`, go Home, and lock
   it; the widget is "Waiting on you" in the gallery.
 - Every mic tap goes through `Threadbear/MicTap.swift`, which waits for the

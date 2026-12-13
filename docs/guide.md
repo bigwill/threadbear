@@ -2832,8 +2832,11 @@ up to three choices) its answers are buttons. While something is waiting,
 the same thing shows on the Lock Screen and in the Dynamic Island as a Live
 Activity, which goes away once nothing is waiting or working. An answer
 button only works on an unlocked phone, and does nothing if the thread has
-moved on since it was drawn. A tap anywhere else opens the thread. Both show
-what the app last saw: they don't change while the app is closed.
+moved on since it was drawn. A tap anywhere else opens the thread. The
+widget shows what the app last saw. The Live Activity's numbers keep up
+while the app is closed, and the ask it shows stays while it's still open;
+a new ask's words and buttons appear once you've opened the app. Those
+updates carry numbers only, never a thread's title or a command.
 
 Your threads also have a website, on your own Convex deployment. To sign a
 browser in, click **Sign in with Threadbear** on the website (which opens an

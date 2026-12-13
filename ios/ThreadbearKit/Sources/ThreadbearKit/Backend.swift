@@ -187,6 +187,11 @@ public protocol Backend: Sendable {
     /// every 30 s while it stays open; the backend stops counting it after
     /// 90 s without one. A backend without it refuses, and pushes come as before.
     func setViewing(apnsToken: String, threadId: String, open: Bool) async throws
+    /// The push token of the queue's Live Activity on this phone, in hex, so
+    /// the backend can keep its counts current while the app is closed; nil
+    /// when the activity has ended (phone:registerActivity). A backend
+    /// without it refuses, and the activity changes only while the app runs.
+    func registerActivity(apnsToken: String, activityToken: String?) async throws
     /// Puts the runners in this order (backend API 57): new threads start on
     /// the first one online, and runners() lists them so.
     func setRunnerOrder(_ runnerIds: [String]) async throws
@@ -650,6 +655,12 @@ public final class ConvexBackend: Backend, @unchecked Sendable {
     public func setViewing(apnsToken: String, threadId: String, open: Bool) async throws {
         _ = try await transport.mutation("phone:setViewing", args([
             "apnsToken": .string(apnsToken), "threadId": .string(threadId), "open": .bool(open),
+        ]))
+    }
+
+    public func registerActivity(apnsToken: String, activityToken: String?) async throws {
+        _ = try await transport.mutation("phone:registerActivity", args([
+            "apnsToken": .string(apnsToken), "activityToken": activityToken.map(JSONValue.string) ?? JSONValue.null,
         ]))
     }
 

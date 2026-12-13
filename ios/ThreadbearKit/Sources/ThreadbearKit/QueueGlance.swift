@@ -48,6 +48,9 @@ public struct QueueGlance: Codable, Hashable, Sendable {
         }
 
         public var says: String { answers.isEmpty ? "Open Threadbear to answer" : "A quick one" }
+
+        /// Names this ask among those still open (`QueueGlance.still`).
+        public var key: String { "\(threadId)|\(askId)" }
     }
 
     public var waiting = 0
@@ -56,13 +59,45 @@ public struct QueueGlance: Codable, Hashable, Sendable {
     public var front: Ask?
     /// The titles of the next ones waiting.
     public var next: [String] = []
+    /// From the backend's push, which carries counts and no words: the asks
+    /// still open, each as `Ask.key`, so the ask the app last drew can stay
+    /// while it's one of them (`filled`). Nil in a glance the app made.
+    public var still: [String]?
 
-    public init(waiting: Int = 0, forLaptop: Int = 0, working: Int = 0, front: Ask? = nil, next: [String] = []) {
+    public init(waiting: Int = 0, forLaptop: Int = 0, working: Int = 0, front: Ask? = nil, next: [String] = [], still: [String]? = nil) {
         self.waiting = waiting
         self.forLaptop = forLaptop
         self.working = working
         self.front = front
         self.next = next
+        self.still = still
+    }
+
+    private enum Keys: String, CodingKey { case waiting, forLaptop, working, front, next, still }
+
+    /// Whatever's missing is nothing: a push sends the counts and `still`.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        waiting = (try? c.decodeIfPresent(Int.self, forKey: .waiting)) ?? 0
+        forLaptop = (try? c.decodeIfPresent(Int.self, forKey: .forLaptop)) ?? 0
+        working = (try? c.decodeIfPresent(Int.self, forKey: .working)) ?? 0
+        front = try? c.decodeIfPresent(Ask.self, forKey: .front)
+        next = (try? c.decodeIfPresent([String].self, forKey: .next)) ?? []
+        still = try? c.decodeIfPresent([String].self, forKey: .still)
+    }
+
+    /// A pushed glance with the ask the app last drew put back, when the
+    /// push says that ask is still open. The counts stay the push's.
+    public func filled(from last: QueueGlance) -> QueueGlance {
+        guard front == nil, let still, let kept = last.front, still.contains(kept.key) else { return self }
+        var out = self
+        out.front = kept
+        return out
+    }
+
+    /// The asks still open in a queue, as the backend's push names them.
+    public static func still(_ queue: DecisionQueue) -> [String] {
+        queue.asks.map { "\($0.thread.threadId)|\(askId($0.thread) ?? "")" }
     }
 
     /// Nothing to show at all: the activity ends.

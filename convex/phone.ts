@@ -5,6 +5,7 @@
 // marks done or failed. Nothing here touches a runner directly.
 import { ConvexError, v, type Infer } from 'convex/values';
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { watchGlance } from './glancePush';
 import { components, internal } from './_generated/api';
 import { AUTH_SECRET, P256DH, endpointProblem } from './webPushEndpoint';
 import type { Doc, Id } from './_generated/dataModel';
@@ -1766,6 +1767,31 @@ export const setNotifications = mutation({
     const row = await myDevice(ctx, await checkPhoneToken(ctx, token), apnsToken);
     if (!row) throw new ConvexError({ kind: 'notFound', message: 'this phone has not registered for notifications' });
     await ctx.db.patch(row._id, { notify });
+    return null;
+  },
+});
+
+// The push token of the queue's Live Activity on this iPhone, in hex, so the
+// backend can keep its counts current while the app is closed
+// (glancePush.ts); null when the activity has ended. Only on the phone's own
+// registration, and only an Apple one. No API bump: a phone ignores a
+// backend without it, and its activity then changes only while the app runs.
+const ACTIVITY_TOKEN = /^[0-9a-f]{16,400}$/;
+export const registerActivity = mutation({
+  args: { token: v.string(), apnsToken: v.string(), activityToken: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { token, apnsToken, activityToken }) => {
+    const row = await myDevice(ctx, await checkPhoneToken(ctx, token), apnsToken);
+    if (!row) throw new ConvexError({ kind: 'notFound', message: 'this phone has not registered for notifications' });
+    if (row.platform) throw new ConvexError({ kind: 'invalid', message: 'only an iPhone has a Live Activity' });
+    if (activityToken === null) {
+      if (row.activity) await ctx.db.patch('devices', row._id, { activity: undefined });
+      return null;
+    }
+    const hex = activityToken.toLowerCase();
+    if (!ACTIVITY_TOKEN.test(hex)) throw new ConvexError({ kind: 'invalid', message: 'activityToken must be the activity\'s push token in hex' });
+    if (row.activity?.token !== hex) await ctx.db.patch('devices', row._id, { activity: { token: hex, at: Date.now() } });
+    await watchGlance(ctx);
     return null;
   },
 });

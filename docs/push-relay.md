@@ -148,6 +148,24 @@ and stops there. iOS may hold background pushes back, so the iPhone app
 also tidies up whenever its inbox updates. UnifiedPush phones (the F-Droid
 build) don't get clears yet.
 
+### The Lock Screen activity's counts
+
+The iPhone app's Live Activity of what's waiting is kept current, while the
+app is closed, by the backend's `push:glance` (docs/convex-backend.md, "The
+queue on the Lock Screen"). Through the relay it posts `{ activityToken,
+environment, urgent?, state: { waiting, forLaptop, working, still } }` to
+`/activity` (13 Dec 2026). A Live Activity push can't be sealed to the
+phone's key, so this is the one thing the relay forwards that it can read,
+and it is held to numbers and ids: the three counts must be whole numbers,
+`still` at most 20 strings shaped `<id>|<id>` (`convex/glance.ts`
+`STILL_KEY`), and the relay writes the push itself from those
+(`activityPush`), so nothing else in the body goes anywhere. It goes to
+Apple as `apns-push-type: liveactivity`, topic `<APNS_TOPIC>.push-type.liveactivity`,
+to the activity's own token; `end` when nothing is waiting or working.
+Checked, rate limited and counted like a send, from the same hourly
+allowance, which the backend spends at most once a minute on these. A relay
+from before it answers 404, which the backend takes as "can't" and stops.
+
 A relay with no `FCM_SERVICE_ACCOUNT` answers an Android send with
 `relay not configured`, which the backend reports as failing pushes
 (`pushHealth`). Deploy the relay before a backend that has Android phones.

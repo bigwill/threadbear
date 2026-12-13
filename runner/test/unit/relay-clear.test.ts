@@ -27,14 +27,16 @@ type Answer = { status: number; reason?: string };
 function relayHttp() {
   const b = memoryBackend(RELAY);
   let answer: Answer = { status: 200 };
+  const sentToApple: Record<string, unknown>[] = [];
   const actx = {
     runMutation: (fn: unknown, args: Record<string, unknown>) => {
       const name = String(fn).split('.').at(-1)!;
       assert.ok(String(fn).startsWith('internal.relay.') && relay[name], `unexpected mutation ${String(fn)}`);
       return call(b.ctx, relay[name], args);
     },
-    runAction: async (fn: unknown) => {
-      assert.match(String(fn), /^internal\.(apns|fcm)\.(send|clear)$/);
+    runAction: async (fn: unknown, args: Record<string, unknown>) => {
+      assert.match(String(fn), /^internal\.(apns|fcm)\.(send|clear|activity)$/);
+      sentToApple.push(args);
       return answer;
     },
   };
@@ -48,7 +50,18 @@ function relayHttp() {
     return (await route.handler(actx, req)).status;
   };
   const hourBad = (installId: string) => b.rows('installs').find((r) => r.installId === installId)?.hourBad ?? 0;
-  return { b, post, hourBad, answer: (a: Answer) => (answer = a) };
+  // POST /activity with this body, as the backend's push:glance sends it.
+  const activity = async (i: { installId: string; installKey: string }, sent: unknown) => {
+    const route = http.routes.find((r) => r.path === '/activity' && r.method === 'POST')!;
+    const req = new Request('https://relay.example/activity', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${i.installId}.${i.installKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify(sent),
+    });
+    const res = await route.handler(actx, req);
+    return { status: res.status, body: (await res.json()) as { ok?: boolean; gone?: boolean } };
+  };
+  return { b, post, activity, sentToApple, hourBad, answer: (a: Answer) => (answer = a) };
 }
 
 async function install(r: ReturnType<typeof relayHttp>) {
@@ -96,4 +109,49 @@ test('many clears that went through never stop the sends after them', async () =
   const i = await install(r);
   for (let k = 0; k < BAD_TOKEN_SENDS_PER_HOUR * 3; k++) assert.equal(await r.post('/clear', i), 200, `clear ${k}`);
   assert.equal(await r.post('/send', i), 200, 'a real notification still goes');
+});
+
+// The Lock Screen activity's counts (13 Dec 2026). A Live Activity push
+// can't be sealed to the phone's key, so the relay writes it from checked
+// numbers and ids and nothing else a backend sends can ride along.
+const ACTIVITY = { activityToken: 'cd'.repeat(80), environment: 'production', state: { waiting: 2, forLaptop: 1, working: 0, still: ['t1|ap1', 't2|asks:7'] } };
+
+test('an activity push carries the counts and ids, and nothing else the body held', async () => {
+  const r = relayHttp();
+  const i = await install(r);
+  const res = await r.activity(i, { ...ACTIVITY, urgent: true, title: 'Release 1.2', state: { ...ACTIVITY.state, front: { title: 'Release 1.2', code: 'git push' }, next: ['Some title'] } });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  const sent = r.sentToApple.at(-1) as { activityToken: string; payload: string; urgent: boolean };
+  assert.equal(sent.activityToken, ACTIVITY.activityToken);
+  assert.equal(sent.urgent, true);
+  assert.deepEqual(JSON.parse(sent.payload), { aps: { timestamp: Math.floor(clock / 1000), event: 'update', 'content-state': ACTIVITY.state } });
+  assert.doesNotMatch(sent.payload, /Release|git push|Some title/);
+});
+
+test('an activity push with words where an id belongs is refused', async () => {
+  const r = relayHttp();
+  const i = await install(r);
+  const bad = (state: unknown) => r.activity(i, { ...ACTIVITY, state }).then((x) => x.status);
+  assert.equal(await bad({ ...ACTIVITY.state, still: ['t1|run this command now'] }), 400);
+  assert.equal(await bad({ ...ACTIVITY.state, still: ['no bar in it'] }), 400);
+  assert.equal(await bad({ ...ACTIVITY.state, still: Array.from({ length: 21 }, (_, n) => `t${n}|a`) }), 400);
+  assert.equal(await bad({ ...ACTIVITY.state, waiting: 'three' }), 400);
+  assert.equal(await bad({ ...ACTIVITY.state, working: -1 }), 400);
+  assert.equal(await bad({ ...ACTIVITY.state, forLaptop: 1.5 }), 400);
+  assert.equal((await r.activity(i, { ...ACTIVITY, activityToken: 'not hex' })).status, 400);
+  assert.equal((await r.activity(i, { ...ACTIVITY, environment: 'elsewhere' })).status, 400);
+  assert.equal(r.sentToApple.length, 0);
+  assert.equal((await r.activity({ installId: 'i_00', installKey: 'k_00' }, ACTIVITY)).status, 401);
+});
+
+test('nothing waiting or working ends the activity, never urgently, and a gone token says so', async () => {
+  const r = relayHttp();
+  const i = await install(r);
+  await r.activity(i, { ...ACTIVITY, urgent: true, state: { waiting: 0, forLaptop: 4, working: 0, still: [] } });
+  const sent = r.sentToApple.at(-1) as { payload: string; urgent: boolean };
+  assert.equal(JSON.parse(sent.payload).aps.event, 'end');
+  assert.equal(sent.urgent, false);
+  r.answer({ status: 410, reason: 'ExpiredToken' });
+  assert.equal((await r.activity(i, ACTIVITY)).body.gone, true);
 });

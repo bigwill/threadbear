@@ -19,6 +19,15 @@
 //     notifications, as it no longer needs the person (apns.ts clear). A
 //     relay from before this answers 404, which the backend shrugs off.
 //
+//   POST /activity  Authorization: Bearer <installId>.<installKey>
+//     { activityToken, environment, urgent?, state: { waiting, forLaptop,
+//       working, still: ["<thread id>|<ask id>"] } }  ->  the same as /send
+//     The iPhone's Lock Screen activity, sent the queue's counts while its
+//     app is closed (the backend's push:glance). The relay writes the push
+//     itself from the checked numbers and ids, so no words can go through
+//     it: a Live Activity push can't be sealed to the phone's key. Uses the
+//     same hourly allowance as a send. A relay from before this answers 404.
+//
 // Nothing here is stored but the install row and daily counts.
 import { httpRouter } from 'convex/server';
 import { httpAction } from './_generated/server';
@@ -28,6 +37,7 @@ import { FCM_TOKEN, androidSealedOk, fcmGone } from './fcmMessage';
 import { reasonKey } from './reasons';
 import { storedVersion } from './versions';
 import { cappedJson } from '../../convex/httpJson';
+import { activityPush, STILL_KEY, STILL_MAX } from '../../convex/glance';
 
 const http = httpRouter();
 
@@ -155,6 +165,45 @@ http.route({
     // for the hour (Daybreak 169).
     await ctx.runMutation(internal.relay.counted, { ok, status: r.status, installId: auth[1]!, hour: admitted.hour, ...(r.reason ? { reason: r.reason } : {}) });
     const gone = android ? fcmGone(r.status, r.reason) : r.status === 410 || r.reason === 'BadDeviceToken' || r.reason === 'Unregistered';
+    return json({ ok, status: r.status, ...(r.reason ? { reason: r.reason } : {}), ...(gone ? { gone: true } : {}) });
+  }),
+});
+
+// A count as the backend sends it: a whole number no inbox could pass.
+const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100_000 ? v : undefined);
+
+// The counts for an iPhone's Lock Screen activity (apns.ts activity).
+// Checked, admitted and counted like a send.
+http.route({
+  path: '/activity',
+  method: 'POST',
+  handler: httpAction(async (ctx, req) => {
+    const auth = req.headers.get('authorization')?.match(/^Bearer (i_[0-9a-f]+)\.(k_[0-9a-f]+)$/);
+    if (!auth) return json({ error: 'unauthorized' }, 401);
+    const b = await body(req);
+    if (b === 'tooBig') return json({ error: 'request body too large' }, 413);
+    const activityToken = str(b?.activityToken, 400);
+    const environment = b?.environment === 'production' ? 'production' : b?.environment === 'sandbox' ? 'sandbox' : undefined;
+    const given = b?.state as { waiting?: unknown; forLaptop?: unknown; working?: unknown; still?: unknown } | undefined;
+    const waiting = count(given?.waiting);
+    const forLaptop = count(given?.forLaptop);
+    const working = count(given?.working);
+    const still = Array.isArray(given?.still) && given.still.length <= STILL_MAX && given.still.every((k) => typeof k === 'string' && STILL_KEY.test(k)) ? (given.still as string[]) : undefined;
+    if (!b || !activityToken || !/^[0-9a-f]+$/i.test(activityToken) || !environment || waiting === undefined || forLaptop === undefined || working === undefined || !still) return json({ error: 'bad request' }, 400);
+    const header = req.headers.get('x-threadbear-version');
+    const version = header === null ? undefined : storedVersion(header);
+    const admitted = await ctx.runMutation(internal.relay.admit, { installId: auth[1]!, installKey: auth[2]!, ...(version ? { version } : {}) });
+    if (admitted === 'auth') return json({ error: 'unauthorized' }, 401);
+    if (admitted === 'limited') return json({ error: 'rate limited' }, 429);
+    // Written here from the checked values, whatever else the body held.
+    const push = activityPush({ waiting, forLaptop, working, still }, undefined, Date.now());
+    const r = await ctx.runAction(internal.apns.activity, { activityToken, environment, payload: push.payload, urgent: b.urgent === true && push.event === 'update' }).catch(
+      () => ({ status: 0, reason: 'send threw' }) as { status: number; reason?: string },
+    );
+    const ok = r.status === 200;
+    if (!ok) console.warn(`[activity] failed: ${reasonKey(r.status, r.reason)}`);
+    await ctx.runMutation(internal.relay.counted, { ok, status: r.status, installId: auth[1]!, hour: admitted.hour, ...(r.reason ? { reason: r.reason } : {}) });
+    const gone = r.status === 410 || r.reason === 'BadDeviceToken' || r.reason === 'Unregistered' || r.reason === 'ExpiredToken';
     return json({ ok, status: r.status, ...(r.reason ? { reason: r.reason } : {}), ...(gone ? { gone: true } : {}) });
   }),
 });

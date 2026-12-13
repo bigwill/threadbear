@@ -145,7 +145,7 @@ Done and tested:
   marked thread, the runner clearing it on a new turn or an approval asked
   or answered, and `RowLook.for_laptop` in `desktop/core`.
 - iOS kit: `AskSize`, `DecisionQueue`, the wire fields and the fake
-  backend's case. `swift test` in `ios/ThreadbearKit` passes (491 tests).
+  backend's case. `swift test` in `ios/ThreadbearKit` passes (494 tests).
 - The iPhone app builds, and draws step 2 on an ordinary iPhone:
   `ForLaptopBar` under `AsksCard` and `PendingCard` (the ask's size in
   words, For laptop, then "For your laptop" and Bring back), the row's
@@ -207,6 +207,21 @@ Done and tested:
   that blanking has not been seen, and it needs a look on a real phone
   before this ships. The command isn't scrubbed for secrets either: it's
   the same text the thread's own card shows.
+- Step 5's pushes, counts only (Will's choice, 13 Dec 2026: a Live
+  Activity push can't be sealed to the phone's key). The phone registers
+  its activity's push token (`phone:registerActivity`); a thread write that
+  moves the counts books `push:glance`, at most one a minute; it sends
+  `{ waiting, forLaptop, working, still }` straight to Apple or through
+  the relay's new `/activity`, which writes the push itself from checked
+  numbers and ids. `still` names the open asks by id so the Lock Screen
+  keeps the ask the app last drew while it's still open
+  (`QueueGlance.filled`) and blanks it when it isn't. The backend and the
+  phone count the same way on `shared/cases/queue-counts.json` (17 cases).
+  Tested: `runner/test/unit/glance.test.ts` (13), three more in
+  `relay-clear.test.ts`, `QueueGlanceTests` (11), both type checks, and in
+  the simulator a played push (`-ThreadbearGlancePush kept|moved`) kept the
+  ask under a new count and dropped it when answered elsewhere.
+  docs/convex-backend.md, "The queue on the Lock Screen".
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
@@ -231,14 +246,12 @@ Not started:
 - A relayed `threads.update` with `forLaptop` (the desktop changing another
   runner's thread) is refused as unsupported: nothing on the desktop sets
   the mark yet, it only draws it.
-- Step 5's pushes. The widgets and the activity only change while the
-  app is running, so a locked phone in a pocket goes stale. Updating them
-  with the app closed means a Live Activity push from the backend, which
-  can't be sealed to the phone's key the way notifications are (no
-  extension opens it): whatever it carries crosses Apple, and Mike's relay
-  for backends without an Apple key, in the clear. Will's to decide what
-  it may carry (counts only, or titles and commands too) before any of it
-  is built: `convex/push.ts`, the relay, a token from the phone.
+- Step 5's pushes are written but have never met Apple: no real Live
+  Activity push has been sent or received (that takes an Apple key and a
+  signed build on a phone), and `push:glance` itself, the part that talks
+  to Apple or the relay, has no test. Mike's relay has to be deployed with
+  `/activity` before a backend without its own key sends any. No push
+  starts an activity: one starts with the app in front.
 - The widget extension signs with Mike's team and app group, like the
   rest of the app (docs/forking.md's iPhone row).
 - Step 6, apart from the guide's two paragraphs on For laptop and the
