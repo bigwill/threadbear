@@ -21,6 +21,8 @@ struct ClosedQueueView: View {
     @State private var picks: [Int: Int] = [:]
     @State private var note = ""
     @State private var sending: String?
+    /// The key pressed on a one-question card, spinning while it's on its way.
+    @State private var pressedKey: Int?
     @State private var moves = 0
 
     private var queue: DecisionQueue { model.decisionQueue(hiding: answered) }
@@ -58,6 +60,7 @@ struct ClosedQueueView: View {
                 // A new ask in front starts with nothing picked.
                 picks = [:]
                 note = ""
+                pressedKey = nil
             }
         }
     }
@@ -132,7 +135,10 @@ struct ClosedQueueView: View {
 
     /// The thread's own card, as its screen draws it: a tap answers.
     @ViewBuilder private func card(_ thread: PhoneThread) -> some View {
-        if let pending = thread.pendingApproval {
+        if case let .question(id, questions) = thread.pendingApproval,
+           case let pad = AnswerPad.of(thread), pad.sendsOnTap, let step = pad.steps.first {
+            oneQuestion(step, id: id, questions: questions, thread: thread)
+        } else if let pending = thread.pendingApproval {
             PendingCard(threadId: thread.threadId, runnerId: thread.runnerId, pending: pending) { _ in
                 frontId = queue.next(after: thread.threadId)?.id
             }
@@ -320,6 +326,48 @@ struct ClosedQueueView: View {
         var parts = [thread.placeText]
         if let runner = model.runnerName(thread.runnerId) { parts.append(runner) }
         return parts.joined(separator: " · ")
+    }
+
+    /// One question with one pick: its choices as buttons, so the tap is the
+    /// answer. The thread's own card would want Send answer after it.
+    private func oneQuestion(_ step: AnswerPad.Step, id: String, questions: [Question], thread: PhoneThread) -> some View {
+        let busy = model.cardAnswer(id) != nil
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(step.prompt).font(.headline).fixedSize(horizontal: false, vertical: true)
+            ForEach(step.keys) { key in
+                let on = busy && pressedKey == key.id
+                Button { answer(key, step: step, id: id, questions: questions, thread: thread) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(key.label).font(.body.weight(.semibold)).foregroundStyle(.primary).multilineTextAlignment(.leading)
+                        if let note = key.note {
+                            Text(note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .spinning(on)
+                }
+                .buttonStyle(.bordered)
+                .tint(.secondary)
+                .disabled(busy && !on)
+                .accessibilityLabel(on ? "\(key.label), sending" : key.label)
+                .accessibilityHint(key.note ?? "")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .allowsHitTesting(!busy)
+    }
+
+    private func answer(_ key: AnswerPad.Key, step: AnswerPad.Step, id: String, questions: [Question], thread: PhoneThread) {
+        let answers = Answers.build(questions, chosen: [step.index: [key.label]], typed: "")
+        guard !answers.isEmpty else { return }
+        let summary = Answers.summary(questions, answers: answers)
+        let threadId = thread.threadId
+        pressedKey = key.id
+        _ = model.answerCard(id, choice: "send", send: { backend in
+            try await backend.answer(threadId: threadId, approvalId: id, answers: answers, summary: summary)
+        }, sent: { _ in frontId = queue.next(after: threadId)?.id })
     }
 
     private func open(_ thread: PhoneThread) {

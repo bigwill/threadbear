@@ -158,10 +158,12 @@ Done and tested:
   bigger ask with "Open the phone to answer" and Answer here, For laptop on
   each, and with nothing waiting what's working and what's for the laptop
   with Bring back. All threads puts the inbox over it. Built and shot on
-  sample data (`-ThreadbearQueueFront <threadId>` picks the one in front);
-  the taps and the swipe have not been tried by hand, and the round-two
-  mockup page couldn't be opened from this Mac's account, so the layout
-  follows this doc's words, not a side-by-side with O5.
+  sample data (`-ThreadbearQueueFront <threadId>` picks the one in front).
+  One question with one pick is drawn as buttons here, so the tap answers;
+  the thread's own card wants Send answer after it, and its "Something
+  else" box is a tap away on the title row. The round-two mockup page
+  couldn't be opened from this Mac's account, so the layout follows this
+  doc's words, not a side-by-side with O5.
 - Step 4, the answer pad: `-ThreadbearPosture laptop` (or `flat`) shows
   `AnswerPadView`. The top half is the ask in its context; the bottom half
   has large keys saying what each does, a note by voice with the keyboard a
@@ -171,9 +173,20 @@ Done and tested:
   nothing waiting: tiles for what's running above, what's for the laptop
   below. The steps and keys are `ThreadbearKit/AnswerPad.swift`
   (`AnswerPadTests`). Built and shot on sample data (`-ThreadbearQuestions`
-  adds a thread with three questions); nothing has been tapped, spoken or
-  typed by hand, and the halves are half the screen each, not the fold's
-  own frame.
+  adds a thread with three questions); the halves are half the screen
+  each, not the fold's own frame.
+- Both Duo screens tapped through in the simulator on 13 Dec 2026, by a
+  throwaway UI test project outside the repo (XCUITest launching the
+  installed app with the flags above). Closed: Allow and Deny move on, a
+  one-question tap, a peek tapped and swiped up, For laptop three times to
+  the idle list and Bring back, All threads and back, the title row into
+  the thread, Answer here through to Send answer. Pad: Allow, a rail chip,
+  Skip round to the first, For laptop to idle and Bring back, three
+  questions with a pick-many kept across the arrows then Send, Send off
+  until something's picked, a note typed with the ask still in reach above
+  the keyboard. Not tried: dictation, Always, an ask's links, and whether
+  a typed note arrives with the answer (the sample backend doesn't show
+  it).
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
