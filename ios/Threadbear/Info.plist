@@ -25,6 +25,9 @@
 	<!-- The queue on the Lock Screen and in the Dynamic Island (QueueGlancing). -->
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<!-- The App Group this app and its extensions share (Config/Identity.xcconfig), for PushKeyStore and GlanceStore. -->
+	<key>ThreadbearAppGroup</key>
+	<string>$(THREADBEAR_APP_GROUP)</string>
 	<!-- Which APNs gateway this build's tokens belong to (AppModel.register). -->
 	<key>ThreadbearAPSEnvironment</key>
 	<string>$(THREADBEAR_APS_ENVIRONMENT)</string>

@@ -1,0 +1,19 @@
+// Who the iPhone app is signed as: the team, the app's bundle id (the
+// extensions add .NotificationService and .Widgets), and the App Group the
+// app and its extensions share. These are Mike's (docs/forking.md, "iPhone
+// bundle ids, app group, team").
+//
+// To build it under your own Apple account, put your own three in
+// Config/Identity.local.xcconfig (git ignores it), say:
+//
+//   THREADBEAR_TEAM = ABCDE12345
+//   THREADBEAR_BUNDLE_ID = com.example.threadbear
+//   THREADBEAR_APP_GROUP = group.com.example.threadbear
+//
+// and register that App Group for those ids in your developer account (Xcode's
+// automatic signing does the ids; the group may need adding by hand).
+THREADBEAR_TEAM = 4DTAZSZL6B
+THREADBEAR_BUNDLE_ID = com.mikecann.threadbear
+THREADBEAR_APP_GROUP = group.com.mikecann.threadbear
+
+#include? "Identity.local.xcconfig"

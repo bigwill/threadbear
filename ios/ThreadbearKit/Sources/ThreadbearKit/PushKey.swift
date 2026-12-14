@@ -12,7 +12,12 @@ import Security
 /// wildcard profile, whose App ID prefix differs from the app's, so the two
 /// could never share one. An App Group doesn't depend on the prefix.
 public enum PushKeyStore {
-    public static let accessGroup = "group.com.mikecann.threadbear"
+    /// The group this build is signed for: `ThreadbearAppGroup` in the app's
+    /// (or extension's) Info.plist, from Config/Identity.xcconfig, so a build
+    /// under another Apple account uses its own. Mike's when a bundle has no
+    /// such key (the kit's own tests).
+    public static let accessGroup = (Bundle.main.object(forInfoDictionaryKey: "ThreadbearAppGroup") as? String)
+        .flatMap { $0.isEmpty || $0.hasPrefix("$(") ? nil : $0 } ?? "group.com.mikecann.threadbear"
     static let service = "com.mikecann.threadbear.pushKey"
     static let account = "pushKey"
 

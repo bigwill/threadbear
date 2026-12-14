@@ -14,3 +14,6 @@ __pycache__/
 # iOS app (ios/)
 ios/ThreadbearKit/.build/
 ios/**/xcuserdata/
+
+# Your own Apple account for the iPhone app (ios/Config/Identity.xcconfig says what goes in it)
+ios/Config/Identity.local.xcconfig

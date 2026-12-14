@@ -132,6 +132,29 @@ iPhone Duo", DTS forum thread 847644). It changed the plan in four places.
 Not found on any Apple page: point sizes and insets, the fold's own height,
 which widget families the outer screen shows.
 
+## On the real Duo
+
+Will's TestFlight build, under his Humble Audio account
+(ios/README.md, "Under your own Apple account"). Without a runner or a
+backend of his own, the pair screen's "Look around with sample threads"
+shows every Duo screen on sample threads; the widgets and the Lock Screen
+activity stay empty in that demo, by design, so they want a real pairing.
+
+What only the phone can say:
+- Shut, the outer screen shows the queue by itself, and opening it moves
+  to the answer pad, and back, without a restart.
+- The laptop pose: the ask above the fold and the keys below it, nothing
+  under the crease; the keyboard for a note takes the pad's half.
+- Held as a book, and laid flat: the pad stacks, nothing cut off.
+- The outer screen's width: the closed queue's cards, the peeks and the
+  bigger ask's buttons, against the clock column on its right.
+- The Lock Screen activity on the outer screen, and in the Dynamic Island,
+  locked: what the ask's words and command show (they're marked private).
+- An answer from the Lock Screen asking for Face ID first.
+- With a pairing: the activity's counts changing with the app closed (the
+  backend's Live Activity push), and the widget gallery's three Lock
+  Screen sizes.
+
 ## Where it stands
 
 From 11 Dec 2026 on Will's Mac. Xcode 27.2 since 14 Dec, with a Duo
@@ -275,8 +298,14 @@ Not started:
   to Apple or the relay, has no test. Mike's relay has to be deployed with
   `/activity` before a backend without its own key sends any. No push
   starts an activity: one starts with the app in front.
-- The widget extension signs with Mike's team and app group, like the
-  rest of the app (docs/forking.md's iPhone row).
+- Signing (14 Dec 2026): the team, bundle id and App Group are build
+  settings (`ios/Config/Identity.xcconfig`), so a local file switches all
+  three for the app and both extensions without touching what goes
+  upstream; `ios/scripts/appstore-upload.sh` reads them and uploads with
+  Xcode's signed-in account when there's no API key. A Release build for a
+  device was checked unsigned: the three bundles carry the same version
+  and build number, the group, and the widgets' own privacy manifest. No
+  signed archive or upload has been made: that needs Will's account.
 - Step 6, apart from the guide's two paragraphs on For laptop and the
   widgets (docs/guide.md, "Your phone and a browser"): the Duo's two
   screens aren't in the guide while only a launch flag shows them; no

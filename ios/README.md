@@ -109,6 +109,27 @@ the sample data must never name Mike's own projects or machines
 (`sampleDataHasNothingPersonal`). The menu and Settings have "Leave the
 demo", back to pairing. It isn't remembered across launches.
 
+## Under your own Apple account
+
+The team, bundle id and App Group are build settings
+(`Config/Identity.xcconfig`, Mike's by default). To build and ship it as
+your own, put yours in `Config/Identity.local.xcconfig`, which git ignores:
+
+    THREADBEAR_TEAM = ABCDE12345
+    THREADBEAR_BUNDLE_ID = com.example.threadbear
+    THREADBEAR_APP_GROUP = group.com.example.threadbear
+
+Then, once: sign Xcode in to that account (Xcode > Settings > Accounts),
+register the App Group for the app and its two extensions in the developer
+account if automatic signing doesn't, and make the app in App Store Connect
+under that bundle id. `UPLOAD=1 scripts/appstore-upload.sh` archives,
+signs and uploads a TestFlight build with Xcode's account (or an App Store
+Connect API key, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `KEY_DIR`). Crash reports
+and their debug symbols only go to Sentry from Mike's bundle id. For
+notifications and the Lock Screen activity's pushes, the Convex deployment
+the phone pairs with needs your own Apple push key, with `APNS_TOPIC` set
+to your bundle id: Mike's relay only reaches his app.
+
 ## Pairing
 
 The phone carries a phone token (`convex/tokens.ts`), never the runner key.

@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- The App Group this app and its extensions share (Config/Identity.xcconfig), for PushKeyStore and GlanceStore. -->
+	<key>ThreadbearAppGroup</key>
+	<string>$(THREADBEAR_APP_GROUP)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

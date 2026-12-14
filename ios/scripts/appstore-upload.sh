@@ -27,6 +27,13 @@
 # its own took two and came back VALID. VALIDATE=1 runs it before an upload too. It gets
 # VALIDATE_TIMEOUT seconds (default 300); running out is a warning, not a failure.
 # The API key is Poddle's team-wide one (same team), read from ~/.config/poddle and never printed.
+#
+# Under another Apple account (ios/Config/Identity.local.xcconfig): the team and bundle id come
+# from the project's build settings, so put yours there first. With no API key at ASC_KEY (set
+# ASC_KEY_ID, ASC_ISSUER_ID and KEY_DIR to use one of yours), signing and the upload use the
+# Apple account Xcode is signed in to (Xcode > Settings > Accounts), and validation is skipped:
+# the upload validates the build itself. The app must already exist in App Store Connect under
+# that bundle id. Debug symbols only go to Sentry for Mike's app, the only one that reports.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077  # what this makes is ours alone
@@ -35,15 +42,26 @@ ASC_KEY_ID=${ASC_KEY_ID:-7SS6J9F98P}
 ASC_ISSUER_ID=${ASC_ISSUER_ID:-69a6de6f-a06e-47e3-e053-5b8c7c11a4d1}
 KEY_DIR=${KEY_DIR:-$HOME/.config/poddle}
 ASC_KEY="$KEY_DIR/AuthKey_$ASC_KEY_ID.p8"
-TEAM_ID=4DTAZSZL6B
+# The team and bundle id this build is signed as (Config/Identity.xcconfig).
+setting() { xcodebuild -project Threadbear.xcodeproj -target Threadbear -configuration Release -showBuildSettings 2>/dev/null | awk -F' = ' -v k="$1" '$1 ~ "^ *"k"$" { print $2; exit }'; }
+TEAM_ID=$(setting DEVELOPMENT_TEAM)
+BUNDLE_ID=$(setting PRODUCT_BUNDLE_IDENTIFIER)
+[[ -n "$TEAM_ID" && -n "$BUNDLE_ID" ]] || { echo "Couldn't read the team and bundle id from the project" >&2; exit 1; }
+echo "Signing as team $TEAM_ID, bundle id $BUNDLE_ID"
 BUILD=${BUILD_NUMBER:-$(date -u +%y%m%d%H%M)}
 BUILDS=$HOME/Library/Caches/Threadbear/ios-builds
 OUT=${OUT:-$BUILDS/appstore/$BUILD}
 DD=${DD:-$BUILDS/dd-appstore}
 
-[[ -f "$ASC_KEY" ]] || { echo "No App Store Connect API key at $ASC_KEY" >&2; exit 1; }
-auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY"
-  -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+if [[ -f "$ASC_KEY" ]]; then
+  auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY"
+    -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+else
+  # Xcode's own signed-in account does the signing and the upload.
+  echo "No App Store Connect API key at $ASC_KEY: using the account Xcode is signed in to."
+  auth=(-allowProvisioningUpdates)
+  VALIDATE=0
+fi
 # Makes OUT and DD (mode 700) if they're missing, stops if another account could get into either
 # or change a folder above, and from here on uses the real paths that were checked.
 OUT=$(node scripts/private-dir.mjs "$OUT") || exit 1
@@ -165,7 +183,9 @@ SENTRY_CLI=$(command -v sentry-cli || true)
 [[ -z "$SENTRY_CLI" && -x "$HOME/.local/bin/sentry-cli" ]] && SENTRY_CLI="$HOME/.local/bin/sentry-cli"
 SENTRY_TOKEN=${SENTRY_AUTH_TOKEN:-}
 [[ -z "$SENTRY_TOKEN" && -r "$HOME/.config/sentry/token" ]] && SENTRY_TOKEN=$(tr -d '[:space:]' < "$HOME/.config/sentry/token")
-if [[ -z "$SENTRY_CLI" || -z "$SENTRY_TOKEN" ]]; then
+if [[ "$BUNDLE_ID" != com.mikecann.threadbear ]]; then
+  echo "Debug symbols not uploaded to Sentry: only Mike's app reports there."
+elif [[ -z "$SENTRY_CLI" || -z "$SENTRY_TOKEN" ]]; then
   echo "Debug symbols not uploaded to Sentry (no sentry-cli or no token)."
 elif ! SENTRY_AUTH_TOKEN="$SENTRY_TOKEN" "$SENTRY_CLI" debug-files upload --org mikec --project threadbear "$ARCHIVE/dSYMs"; then
   echo "WARNING: debug symbols weren't uploaded to Sentry; crash reports from build $BUILD won't show function names."

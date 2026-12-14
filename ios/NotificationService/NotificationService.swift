@@ -43,7 +43,8 @@ enum PushKeyReader {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "com.mikecann.threadbear.pushKey",
             kSecAttrAccount as String: "pushKey",
-            kSecAttrAccessGroup as String: "group.com.mikecann.threadbear",
+            // This build's group (Config/Identity.xcconfig, through Info.plist), as the app's.
+            kSecAttrAccessGroup as String: (Bundle.main.object(forInfoDictionaryKey: "ThreadbearAppGroup") as? String) ?? "group.com.mikecann.threadbear",
             kSecReturnData as String: true,
         ]
         var out: AnyObject?

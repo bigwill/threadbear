@@ -4,7 +4,7 @@ import Sentry
 #endif
 
 /// Crash and error reports to Sentry (project `threadbear`, tag
-/// component: ios), from App Store and TestFlight installs only. Agents build and run this
+/// component: ios), from App Store and TestFlight installs of Mike's app only. Agents build and run this
 /// app in the simulator and on Mike's phones all day, and an agent watcher
 /// opens a thread for anything that reaches Sentry, so a Debug build, the
 /// simulator and a development-signed install (install-phone.sh, which has
@@ -19,6 +19,9 @@ enum CrashReporting {
     static func start() {
         #if !DEBUG && !targetEnvironment(simulator)
         guard Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") == nil else { return }
+        // Mike's app only: a build under another Apple account
+        // (Config/Identity.xcconfig) never reports to his Sentry.
+        guard Bundle.main.bundleIdentifier == "com.mikecann.threadbear" else { return }
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "0"
         let build = info["CFBundleVersion"] as? String ?? "0"
