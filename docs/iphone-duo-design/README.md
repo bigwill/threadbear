@@ -247,11 +247,15 @@ Written, not run:
 Not started:
 - The pad doesn't show an ask's links (See the preview), and a permission
   takes no note.
-- The Duo opened has never been seen: nothing here can open the
-  simulator's fold (`simctl` has no command for it, XCUITest has no hinge
-  API, and Device Hub's buttons want a person), so the laptop and flat
-  postures from the hardware, and the split either side of a real fold,
-  wait for someone to press Device Hub's fold button or for the phone.
+- The Duo opened has been seen in one pose only: the simulator opened by
+  hand in Device Hub to the laptop pose (14 Dec 2026), where the app, with
+  no flag, drew the answer pad with the ask above the fold and the keys
+  below, and a scripted run answered three questions, a permission and a
+  choice on it. Held as a book and laid flat are untried, and nothing can
+  open or close the simulator's fold by script (`simctl` has no command
+  for it, XCUITest has no hinge API), so each pose needs a person at
+  Device Hub. On that simulator the inner screen is `--display=3` and the
+  outer `--display=1`.
 - The app now needs Xcode 27.1 or later to build (`ArrangementView` and
   the hinge aren't in older SDKs); it still runs on iOS 18. This Mac's
   default is still Xcode 26.5: builds here set `DEVELOPER_DIR` to 27.2.
