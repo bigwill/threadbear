@@ -9,8 +9,7 @@ import ThreadbearKit
 /// what's for the laptop.
 ///
 /// The same layout in every open pose, as the HIG asks: the fold only
-/// decides where the two parts sit. Until the fold's frame can be read
-/// (iOS 27.1) they're the two halves of the screen.
+/// decides where the two parts sit (`halves`).
 struct AnswerPadView: View {
     @Environment(AppModel.self) private var model
     @State private var showingAll = false
@@ -36,23 +35,7 @@ struct AnswerPadView: View {
         } else {
             let queue = queue
             let front = queue.front(keeping: frontId)
-            GeometryReader { geo in
-                // Two halves, the fold between them; the keyboard takes the pad's room, not the ask's.
-                let half = max(0, (geo.size.height - Self.fold) / 2)
-                VStack(spacing: 0) {
-                    Group {
-                        if let front { context(front) } else { running(queue) }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .frame(height: typing ? nil : half)
-                    Rectangle().fill(Color(.separator).opacity(0.6)).frame(height: 1).padding(.vertical, (Self.fold - 1) / 2)
-                    Group {
-                        if let front { pad(front, queue: queue) } else { parked(queue) }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .frame(height: typing ? nil : half)
-                }
-            }
+            halves(front: front, queue: queue)
             .background(Color(.systemBackground))
             .animation(.snappy(duration: 0.3), value: front?.id)
             .animation(.snappy(duration: 0.25), value: step)
@@ -66,7 +49,47 @@ struct AnswerPadView: View {
         }
     }
 
-    /// Room left for the fold between the halves.
+    /// The ask above and the pad below. On a Duo the system places them
+    /// either side of the fold while it's in the way, and one above the
+    /// other when it's flat (`ArrangementView`, iOS 27.1). With the posture
+    /// named by a launch flag there's no fold to go by, so they're half the
+    /// screen each with a line drawn where it would be.
+    @ViewBuilder private func halves(front: DecisionQueue.Item?, queue: DecisionQueue) -> some View {
+        if #available(iOS 27.1, *), !model.postureIsNamed {
+            ArrangementView {
+                above(front, queue: queue)
+            } secondary: {
+                below(front, queue: queue)
+            }
+            .arrangementViewStyle(.split)
+        } else {
+            GeometryReader { geo in
+                // The keyboard takes the pad's room, not the ask's.
+                let half = max(0, (geo.size.height - Self.fold) / 2)
+                VStack(spacing: 0) {
+                    above(front, queue: queue).frame(height: typing ? nil : half)
+                    Rectangle().fill(Color(.separator).opacity(0.6)).frame(height: 1).padding(.vertical, (Self.fold - 1) / 2)
+                    below(front, queue: queue).frame(height: typing ? nil : half)
+                }
+            }
+        }
+    }
+
+    private func above(_ front: DecisionQueue.Item?, queue: DecisionQueue) -> some View {
+        Group {
+            if let front { context(front) } else { running(queue) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func below(_ front: DecisionQueue.Item?, queue: DecisionQueue) -> some View {
+        Group {
+            if let front { pad(front, queue: queue) } else { parked(queue) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Room left for the drawn fold between the halves.
     static let fold: CGFloat = 13
 
     private func startOver() {

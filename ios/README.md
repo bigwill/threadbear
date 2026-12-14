@@ -33,6 +33,20 @@ directly, so it works with the Mac asleep: whatever you send waits in
   plays such a push five seconds after launch, as the simulator takes none. To see
   them in the simulator, launch with `-ThreadbearFake`, go Home, and lock
   it; the widget is "Waiting on you" in the gallery.
+- On an iPhone Duo the hinge and the fold pick the screen
+  (`Threadbear/PostureReader.swift`, `ThreadbearKit/Posture.swift`,
+  docs/iphone-duo-design/README.md): shut, the queue of asks
+  (`ClosedQueueView`); open, the answer pad (`AnswerPadView`), its two
+  parts placed by `ArrangementView`. Any other iPhone keeps the inbox.
+  These need Xcode 27.1 or later to build. `-ThreadbearPosture
+  closed|laptop|flat` names a posture on any simulator, and with
+  `-ThreadbearArrange` the pad uses the system's arrangement there too. A
+  Duo simulator needs its own runtime: `xcrun simctl create "<name>"
+  com.apple.CoreSimulator.SimDeviceType.iPhone-Duo
+  com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4`, then
+  `SIM_NAME="<name>" scripts/sim.sh boot`. It starts shut, with only the
+  outer screen lit (`simctl io <id> screenshot --display=1`); opening it is
+  a button in Device Hub.
 - Every mic tap goes through `Threadbear/MicTap.swift`, which waits for the
   mic's format to settle (a tap too early crashed dictation);
   `MicTapTests` fails on an `installTap` anywhere else.

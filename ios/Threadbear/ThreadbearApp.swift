@@ -105,6 +105,8 @@ struct RootView: View {
                 PairView()
             }
         }
+        // On a Duo, how it's held picks the screen above.
+        .background(PostureReader())
     }
 }
 

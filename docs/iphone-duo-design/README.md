@@ -134,8 +134,8 @@ which widget families the outer screen shows.
 
 ## Where it stands
 
-11 Dec 2026, now on Will's Mac (Xcode 26.5, so no iOS 27.1 SDK and none of
-the fold APIs yet).
+From 11 Dec 2026 on Will's Mac. Xcode 27.2 since 14 Dec, with a Duo
+simulator (its own runtime, `iOS-27-2-iPhone19-4`).
 
 Done and tested:
 - Step 1, ask size: `end_turn`'s `size`, the runner, Convex (API 138).
@@ -145,7 +145,7 @@ Done and tested:
   marked thread, the runner clearing it on a new turn or an approval asked
   or answered, and `RowLook.for_laptop` in `desktop/core`.
 - iOS kit: `AskSize`, `DecisionQueue`, the wire fields and the fake
-  backend's case. `swift test` in `ios/ThreadbearKit` passes (494 tests).
+  backend's case. `swift test` in `ios/ThreadbearKit` passes (498 tests).
 - The iPhone app builds, and draws step 2 on an ordinary iPhone:
   `ForLaptopBar` under `AsksCard` and `PendingCard` (the ask's size in
   words, For laptop, then "For your laptop" and Bring back), the row's
@@ -222,6 +222,18 @@ Done and tested:
   the simulator a played push (`-ThreadbearGlancePush kept|moved`) kept the
   ask under a new count and dropped it when answered elsewhere.
   docs/convex-backend.md, "The queue on the Lock Screen".
+- Reading the posture from the hardware (14 Dec 2026, Xcode 27.2):
+  `PostureReader` behind the whole app takes the hinge from
+  `UIHingeInteraction` (called with the hinge as it is, and with none on a
+  phone that has none) and the fold from `reservedRegions(kind: .division)`,
+  and `Posture(hinge:fold:)` turns them into plain, closed, laptop or flat
+  (`PostureTests`). The launch flag still wins. On the Duo simulator, shut,
+  the app showed the closed screen's queue with no flag. The answer pad's
+  halves are an `ArrangementView` with `.split` when the posture is the
+  hardware's, and the drawn half-and-half when a flag named it;
+  `-ThreadbearArrange` with the flag uses the arrangement anyway, which on
+  the shut Duo simulator drew the ask above the keys. The signatures were
+  read from the 27.2 SDK's own interface files, not Apple's web pages.
 - `desktop/`: `cargo fmt --check` and clippy with `-D warnings` pass with
   the sidebar's laptop mark.
 
@@ -235,9 +247,16 @@ Written, not run:
 Not started:
 - The pad doesn't show an ask's links (See the preview), and a permission
   takes no note.
-- The two halves placed from the fold (`reservedRegions`, `ArrangementView`).
-- Reading the posture from the hardware: only the launch flag sets it, so
-  a real Duo still shows the inbox. It needs the iOS 27.1 SDK.
+- The Duo opened has never been seen: nothing here can open the
+  simulator's fold (`simctl` has no command for it, XCUITest has no hinge
+  API, and Device Hub's buttons want a person), so the laptop and flat
+  postures from the hardware, and the split either side of a real fold,
+  wait for someone to press Device Hub's fold button or for the phone.
+- The app now needs Xcode 27.1 or later to build (`ArrangementView` and
+  the hinge aren't in older SDKs); it still runs on iOS 18. This Mac's
+  default is still Xcode 26.5: builds here set `DEVELOPER_DIR` to 27.2.
+- The outer screen keeps a column down its right side for the clock and
+  status, so the closed screen is narrower than the mockups drew.
 - An answer sent from the queue isn't followed until the runner takes it,
   as the thread's own screen does (`WaitingSends`): the ask just leaves.
   The same from the pad.

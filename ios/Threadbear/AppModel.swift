@@ -1199,7 +1199,16 @@ final class AppModel {
     private(set) var isFake = false
     /// How the phone's held, which picks the screen. Only `-ThreadbearPosture`
     /// sets it until the fold's APIs can be built (ThreadbearKit/Posture.swift).
-    let posture = Posture(launchArguments: ProcessInfo.processInfo.arguments)
+    /// How the phone is held: what `-ThreadbearPosture` names, else what
+    /// the hinge and the fold say (`PostureReader`), plain on any other iPhone.
+    var posture: Posture { namedPosture ?? hardwarePosture }
+    /// True when a launch flag named it: the screens then draw the fold
+    /// themselves, as nothing real is there to lay out around.
+    /// `-ThreadbearArrange` with the flag: the system's arrangement all the
+    /// same, to see it on a simulator whose fold can't be scripted open.
+    var postureIsNamed: Bool { namedPosture != nil && !ProcessInfo.processInfo.arguments.contains("-ThreadbearArrange") }
+    @ObservationIgnored private let namedPosture = Posture.named(launchArguments: ProcessInfo.processInfo.arguments)
+    var hardwarePosture = Posture.plain
 
     init() {
         let args = ProcessInfo.processInfo.arguments
