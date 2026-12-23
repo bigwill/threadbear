@@ -30,6 +30,8 @@ else
   echo "No API key at $ASC_KEY: signing with whatever Xcode has (sign in to Xcode if this fails)"
   extra+=(-allowProvisioningUpdates)
 fi
+source scripts/signing-keychain.sh  # sets signing=(...) when there's a keychain for signing
+extra+=("${signing[@]}")
 DD=$(node scripts/private-dir.mjs "$DD") || exit 1  # mode 700, nobody else can get in
 # The derived data is shared by every thread, and on
 # 5 Nov it was left with package checkouts and binary frameworks half gone
@@ -65,4 +67,6 @@ attempt() {
   return 1
 }
 attempt "Installing" xcrun devicectl device install app --device "$DEVICE" "$APP"
-attempt "Launching" xcrun devicectl device process launch --device "$DEVICE" --terminate-existing com.mikecann.threadbear
+# The bundle id the build was signed as (Config/Identity.xcconfig, or a local one).
+BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+attempt "Launching" xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE_ID"

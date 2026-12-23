@@ -62,6 +62,7 @@ else
   auth=(-allowProvisioningUpdates)
   VALIDATE=0
 fi
+source scripts/signing-keychain.sh  # sets signing=(...) when there's a keychain for signing
 # Makes OUT and DD (mode 700) if they're missing, stops if another account could get into either
 # or change a folder above, and from here on uses the real paths that were checked.
 OUT=$(node scripts/private-dir.mjs "$OUT") || exit 1
@@ -100,7 +101,7 @@ else
   ../scripts/one-build.sh xcodebuild archive -project Threadbear.xcodeproj -scheme Threadbear -configuration Release \
     -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" -derivedDataPath "$DD" \
     CURRENT_PROJECT_VERSION="$BUILD" ${MARKETING_VERSION:+MARKETING_VERSION=$MARKETING_VERSION} \
-    THREADBEAR_APS_ENVIRONMENT=production "${auth[@]}" > "$OUT/archive.log" 2>&1 \
+    THREADBEAR_APS_ENVIRONMENT=production "${auth[@]}" "${signing[@]}" > "$OUT/archive.log" 2>&1 \
     || { grep -E " error:|ARCHIVE FAILED" "$OUT/archive.log" >&2; echo "Archive failed, see $OUT/archive.log" >&2; exit 1; }
   # What says this run finished it, for a later BUILD_NUMBER run to reuse.
   echo "archived from commit $(git rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$OUT/archived.txt"

@@ -130,6 +130,32 @@ notifications and the Lock Screen activity's pushes, the Convex deployment
 the phone pairs with needs your own Apple push key, with `APNS_TOPIC` set
 to your bundle id: Mike's relay only reaches his app.
 
+## Signing from the background
+
+A build an agent runs isn't in your desktop session, so the login keychain
+stays locked to it and signing fails with `errSecInternalComponent`. The
+build scripts sign instead with a keychain of their own when there is one
+(`scripts/signing-keychain.sh`): `~/Library/Keychains/threadbear-signing.keychain-db`,
+unlocked with the password in `~/.config/threadbear/signing-keychain-pass`.
+Make it once, in Terminal yourself, so no password passes through an agent:
+
+    mkdir -p ~/.config/threadbear && chmod 700 ~/.config/threadbear
+    openssl rand -base64 24 > ~/.config/threadbear/signing-keychain-pass && chmod 600 ~/.config/threadbear/signing-keychain-pass
+    security create-keychain -p "$(cat ~/.config/threadbear/signing-keychain-pass)" threadbear-signing.keychain-db
+    security set-keychain-settings threadbear-signing.keychain-db
+
+Export the Apple Development certificate Xcode made from Keychain Access
+(login, My Certificates, Export, as a .p12), then:
+
+    security import ~/Desktop/dev.p12 -k threadbear-signing.keychain-db -T /usr/bin/codesign -T /usr/bin/security
+    security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$(cat ~/.config/threadbear/signing-keychain-pass)" threadbear-signing.keychain-db
+    security list-keychains -d user -s login.keychain-db threadbear-signing.keychain-db
+    rm ~/Desktop/dev.p12
+
+It holds only that development certificate: whatever can read the password
+file can sign as you with it, nothing more. The App Store copy is signed by
+Apple's cloud signing at export, with no key on the Mac.
+
 ## Pairing
 
 The phone carries a phone token (`convex/tokens.ts`), never the runner key.
